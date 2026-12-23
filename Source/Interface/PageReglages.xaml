@@ -1,0 +1,47 @@
+<ScrollViewer x:Class="DungeonsTrainer.Interface.PageReglages" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i="clr-namespace:DungeonsTrainer.Interface" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <ScrollViewer.Resources>
+        <Style x:Key="Option" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+                <DockPanel Background="Transparent" Margin="0,3"><i:Lampe Width="38" Height="38" Allumee="{TemplateBinding IsChecked}" IsHitTestVisible="False" Focusable="False" Margin="-4,0,10,0"/><StackPanel VerticalAlignment="Center"><TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Nom}"/><TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Aide}"/></StackPanel></DockPanel>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </ScrollViewer.Resources>
+    <i:Colonnes Margin="24,0,18,22" LargeurMin="400">
+        <i:Panneau Header="{i:Texte 'Raccourcis'}" Note="{i:Texte 'Clique sur une touche pour la changer. Échap annule, Suppr la retire.'}">
+            <StackPanel Margin="18,2,16,6">
+                <CheckBox x:Name="Actifs" Style="{StaticResource Option}" Content="{i:Texte 'Raccourcis clavier'}" Tag="{i:Texte 'Pris seulement quand le jeu ou le trainer est devant.'}" Click="Options"/>
+                <ItemsControl x:Name="Touches" Focusable="False" Margin="0,6,0,0"><ItemsControl.ItemTemplate><DataTemplate>
+                    <DockPanel Margin="0,3">
+                        <Button DockPanel.Dock="Right" Width="150" Content="{Binding Affichage}" Click="Capturer" Padding="8,5,8,7" FontSize="13"/>
+                        <i:Icone Nom="{Binding Icone}" Width="24" Height="24" Margin="0,0,12,0"/><TextBlock Text="{Binding Nom}" Style="{StaticResource Texte}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+        </i:Panneau>
+        <i:Panneau Header="{i:Texte 'Confort'}">
+            <StackPanel Margin="18,0,16,4">
+                <CheckBox x:Name="Messages" Style="{StaticResource Option}" Content="{i:Texte 'Messages par-dessus le jeu'}" Tag="{i:Texte 'Confirme en haut à gauche ce que tu viens d\'allumer.'}" Click="Options"/>
+                <CheckBox x:Name="Bordure" Style="{StaticResource Option}" Content="{i:Texte 'Jeu en plein écran fenêtré'}" Tag="{i:Texte 'Indispensable pour voir messages et radar sur le jeu. Son mode d\'origine revient à la fermeture.'}" Click="Options"/>
+                <CheckBox x:Name="Sons" Style="{StaticResource Option}" Content="{i:Texte 'Sons de levier'}" Tag="{i:Texte 'Un petit clic quand un mod change.'}" Click="Options"/>
+                <CheckBox x:Name="Reprendre" Style="{StaticResource Option}" Content="{i:Texte 'Reprendre mes mods au démarrage'}" Tag="{i:Texte 'Rallume ce qui l\'était à la dernière fermeture.'}" Click="Options"/>
+            </StackPanel>
+        </i:Panneau>
+        <i:Panneau Header="{i:Texte 'Profils'}" Note="{i:Texte 'Garde tes mods et tes réglages du moment sous un nom.'}">
+            <StackPanel Margin="18,2,16,6">
+                <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Style="{StaticResource Cuivre}" Content="{i:Texte 'Enregistrer'}" Margin="8,0,0,0" Click="Enregistrer"/><TextBox x:Name="NomProfil" Tag="{i:Texte 'Nom du profil'}" MaxLength="30" KeyDown="ToucheProfil"/></DockPanel>
+                <ItemsControl x:Name="Profils" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+                    <DockPanel Margin="0,3"><Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="{i:Texte 'Supprimer'}" Click="Supprimer"/><Button DockPanel.Dock="Right" Content="{i:Texte 'Charger'}" Click="Charger" Margin="0,0,6,0"/><TextBlock Text="{Binding Nom}" Style="{StaticResource Texte}" VerticalAlignment="Center"/></DockPanel>
+                </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+        </i:Panneau>
+        <i:Panneau Header="{i:Texte 'À savoir'}">
+            <StackPanel Margin="18,0,18,8">
+                <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="21" Text="{i:Texte 'Le trainer agit sur le jeu ouvert, sans modifier ses fichiers. Dès que tu le fermes, le jeu redevient normal.'}"/>
+                <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" Text="{i:Texte 'Ce que tu gagnes reste dans ta sauvegarde : émeraudes, expérience, objets. Fais une copie avant de tester.'}"/>
+                <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" Text="{i:Texte 'Avec un héros hors ligne, seul ou en écran partagé, ton PC est l\'hôte : tout marche. En ligne, même chef de groupe, c\'est un serveur du jeu : seuls le radar, la caméra, l\'image et les performances restent disponibles, et un trainer peut y valoir une sanction.'}"/>
+                <TextBlock x:Name="Version" Style="{StaticResource Aide}" Margin="0,12,0,0"/>
+            </StackPanel>
+        </i:Panneau>
+    </i:Colonnes>
+</ScrollViewer>

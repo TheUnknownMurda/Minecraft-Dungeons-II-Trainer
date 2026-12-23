@@ -1,0 +1,64 @@
+<ScrollViewer x:Class="DungeonsTrainer.Interface.PageAccueil" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i="clr-namespace:DungeonsTrainer.Interface"
+              VerticalScrollBarVisibility="Auto" Focusable="False" DataContext="{x:Static i:EtatApp.Instance}">
+    <StackPanel Margin="24,0,18,22">
+        <i:Panneau Header="{i:Texte 'Pourquoi ces cadenas ?'}" Margin="0,0,0,14" Visibility="{Binding Distante, Converter={StaticResource Visible}}">
+            <StackPanel Margin="18,0,18,10">
+                <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="21" Text="{i:Texte 'En ligne, ta partie tourne sur un serveur du jeu, même si tu es le chef du groupe ou que tu joues seul. C\'est lui l\'hôte : il garde la main sur la vie, les dégâts et le butin, et ignore ce qu\'on change ici. Ces mods portent un cadenas.'}"/>
+                <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,12" Text="{i:Texte 'Pour tout débloquer, joue avec un héros hors ligne, seul ou en écran partagé : ton PC devient l\'hôte. En ligne, le radar, la caméra, l\'image et les performances marchent, mais un trainer peut t\'y valoir une sanction.'}"/>
+                <StackPanel Orientation="Horizontal"><Button Content="{i:Texte 'Ouvrir la caméra'}" Command="{x:Static i:Commandes.Aller}" CommandParameter="Caméra" Margin="0,0,8,0"/><Button Content="{i:Texte 'Ouvrir le radar'}" Command="{x:Static i:Commandes.Aller}" CommandParameter="Ennemis"/></StackPanel>
+            </StackPanel>
+        </i:Panneau>
+        <ItemsControl ItemsSource="{Binding Packs}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><i:Colonnes LargeurMin="290" Ecart="14"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate>
+                <Button Command="{x:Static i:Commandes.Pack}" CommandParameter="{Binding}" Cursor="Hand" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{Binding Nom}" ToolTip="{Binding Contenu}">
+                    <Button.Template><ControlTemplate TargetType="Button">
+                        <i:Cadre x:Name="C" Fond="{x:Static i:Teintes.Panneau}" Bord="{x:Static i:Teintes.Trait}" Trait="2" Coin="6" Marge="18,14,10,16">
+                            <Grid x:Name="T" MinHeight="92">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                                <i:Icone Grid.RowSpan="2" Nom="{Binding Icone}" Width="48" Height="48" VerticalAlignment="Top" Margin="0,4,16,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock x:Name="N" Style="{StaticResource Nom}" Text="{Binding Nom}" FontSize="16"/>
+                                    <TextBlock Style="{StaticResource Aide}" Text="{Binding Aide}" Foreground="{x:Static i:Teintes.Texte}" Opacity="0.85" Margin="0,2,0,6"/>
+                                </StackPanel>
+                                <ItemsControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Mods}" Focusable="False" Margin="0,4,0,0" VerticalAlignment="Bottom"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><i:Icone Nom="{Binding Icone}" Width="24" Height="24" Margin="0,0,8,0" Terne="{Binding Actif, Converter={StaticResource Inverse}}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                                <i:Icone x:Name="V" Grid.Column="2" Nom="cadenas" Width="24" Height="24" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="8,4,10,0" Visibility="Collapsed"/>
+                                <i:Lampe x:Name="L" Grid.Column="2" Width="46" Height="46" VerticalAlignment="Top" Margin="8,0,0,0" Allumee="{Binding Actif, Mode=OneWay}" Alimentee="{Binding Relie, Source={x:Static i:EtatApp.Instance}}" IsHitTestVisible="False" Focusable="False"/>
+                            </Grid>
+                        </i:Cadre>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Fond" Value="{x:Static i:Teintes.Survol}"/></Trigger>
+                            <DataTrigger Binding="{Binding Actif}" Value="True"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Cuivre}"/><Setter TargetName="N" Property="Foreground" Value="{x:Static i:Teintes.Lueur}"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Verrouille}" Value="True"><Setter TargetName="L" Property="Visibility" Value="Hidden"/><Setter TargetName="V" Property="Visibility" Value="Visible"/><Setter TargetName="T" Property="Opacity" Value="0.55"/></DataTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Lueur}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate></Button.Template>
+                </Button>
+            </DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <i:Colonnes Margin="0,16,0,0" LargeurMin="380">
+            <i:Panneau Header="{i:Texte 'Allumés'}">
+                <StackPanel Margin="8,0,8,6">
+                    <TextBlock x:Name="Rien" Style="{StaticResource Aide}" Margin="10,2,10,8" Text="{i:Texte 'Aucun mod allumé. Choisis un pack ci-dessus, ou ouvre une page à gauche.'}"/>
+                    <ItemsControl x:Name="Actifs" ItemsSource="{Binding ModsActifs}" Focusable="False">
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <DockPanel Margin="10,3,4,3">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="{i:Texte 'Éteindre'}" Command="{x:Static i:Commandes.Remettre}" CommandParameter="{Binding}"/>
+                                <i:Icone Nom="{Binding Icone}" Width="24" Height="24" Margin="0,0,12,0"/>
+                                <TextBlock Style="{StaticResource Texte}" VerticalAlignment="Center"><Run Text="{Binding Nom, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Resume, Mode=OneWay}" Foreground="{x:Static i:Teintes.Doux}"/></TextBlock>
+                            </DockPanel>
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </i:Panneau>
+            <i:Panneau Header="{i:Texte 'Pendant le jeu'}">
+                <StackPanel Margin="18,0,18,8">
+                    <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="22" x:Name="Clavier"/>
+                    <TextBlock Style="{StaticResource Aide}" Margin="0,8,0,0" Text="{i:Texte 'Tu peux tout préparer avant de lancer le jeu : les mods s\'allument dès que ton personnage apparaît, et reviennent après une mort ou un voyage.'}"/>
+                </StackPanel>
+            </i:Panneau>
+        </i:Colonnes>
+    </StackPanel>
+</ScrollViewer>

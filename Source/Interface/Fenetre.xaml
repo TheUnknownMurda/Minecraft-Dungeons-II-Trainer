@@ -1,0 +1,124 @@
+<Window x:Class="DungeonsTrainer.Interface.Fenetre" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i="clr-namespace:DungeonsTrainer.Interface" Title="Minecraft Dungeons II Trainer" MinWidth="1040" MinHeight="640" WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+        Background="{x:Static i:Teintes.Fond}" FontFamily="{StaticResource Corps}" Foreground="{x:Static i:Teintes.Texte}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" DataContext="{x:Static i:EtatApp.Instance}">
+    <WindowChrome.WindowChrome><WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="212"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+        <!-- navigation -->
+        <Border x:Name="Nav" Background="#101216"/>
+        <Border x:Name="NavTexture"/>
+        <Border HorizontalAlignment="Right" Width="2" Background="#0A0B0E"/>
+        <DockPanel LastChildFill="True">
+            <StackPanel x:Name="Logo" DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,0,16" Background="Transparent">
+                <i:Icone Nom="lampe" Width="36" Height="36" Margin="0,1,12,0"/>
+                <StackPanel VerticalAlignment="Center"><i:TextePixel Texte="Minecraft" Point="2" HorizontalAlignment="Left" Margin="0,-5,0,0"/><i:TextePixel Texte="Dungeons II" Point="2" HorizontalAlignment="Left" Margin="0,-3,0,0"/><i:TextePixel Texte="Trainer" Point="2" Couleur="{x:Static i:Teintes.Ambre}" HorizontalAlignment="Left" Margin="0,-3,0,0"/></StackPanel>
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Aide}" Margin="22,8,16,20" x:Name="Astuce"/>
+            <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding Page}" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{i:Texte 'Pages'}">
+                <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+                    <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Doux}"/><Setter Property="AutomationProperties.Name" Value="{Binding Titre}"/>
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                        <Grid x:Name="G" Background="Transparent" Height="40">
+                            <Border x:Name="F" Margin="0,1,2,1"/>
+                            <Rectangle x:Name="B" Width="4" HorizontalAlignment="Left" Fill="{x:Static i:Teintes.Ambre}" Visibility="Collapsed" Margin="0,1"/>
+                            <StackPanel Orientation="Horizontal" Margin="24,0,0,0"><i:Icone x:Name="I" Nom="{Binding Icone}" Width="24" Height="24" Terne="True" Margin="0,0,13,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Titre}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
+                            <i:Icone x:Name="V" Nom="cadenas" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0" Visibility="Collapsed" ToolTip="{x:Static i:EtatApp.ReserveHote}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="#0EFFFFFF"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Texte}"/><Setter TargetName="I" Property="Terne" Value="False"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="F" Property="Background" Value="#1EFFB860"/><Setter TargetName="B" Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Lueur}"/><Setter TargetName="I" Property="Terne" Value="False"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="F" Property="BorderBrush" Value="{x:Static i:Teintes.Lueur}"/><Setter TargetName="F" Property="BorderThickness" Value="1"/></Trigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Reservee}" Value="True"/><Condition Binding="{Binding Distante, Source={x:Static i:EtatApp.Instance}}" Value="True"/></MultiDataTrigger.Conditions><Setter TargetName="V" Property="Visibility" Value="Visible"/></MultiDataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate></Setter.Value></Setter>
+                </Style></ListBox.ItemContainerStyle>
+            </ListBox>
+        </DockPanel>
+
+        <Border x:Name="FondTexture" Grid.Column="1"/>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+            <!-- en-tête -->
+            <Grid x:Name="Tete" Background="Transparent" Margin="0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="26,18,12,12" IsHitTestVisible="False">
+                    <i:TextePixel x:Name="Titre" Point="3" HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="SousTitre" Style="{StaticResource Texte}" Foreground="{x:Static i:Teintes.Doux}" FontSize="13.5"/>
+                </StackPanel>
+                <Grid Grid.Column="1" Width="250" VerticalAlignment="Center" Margin="0,4,10,0">
+                    <TextBox x:Name="Recherche" Tag="{i:Texte 'Chercher un mod'}" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" Padding="34,0,30,0" Height="38" ToolTip="{i:Texte 'Ctrl + F'}" AutomationProperties.Name="{i:Texte 'Chercher un mod'}"/>
+                    <i:Icone Nom="loupe" Width="18" Height="18" Terne="True" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                    <Button x:Name="Vider" Style="{StaticResource Discret}" Content="&#x2715;" HorizontalAlignment="Right" Padding="8,4" Margin="0,0,3,0" VerticalAlignment="Center" Click="ViderRecherche" Visibility="{Binding Recherche, Converter={StaticResource SiTexte}}" AutomationProperties.Name="{i:Texte 'Effacer la recherche'}"/>
+                </Grid>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="6,8,8,0">
+                    <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Reduire" ToolTip="{i:Texte 'Réduire'}" AutomationProperties.Name="{i:Texte 'Réduire'}"><Rectangle Width="12" Height="2" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,7,0,0"/></Button>
+                    <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Agrandir" ToolTip="{i:Texte 'Agrandir'}" AutomationProperties.Name="{i:Texte 'Agrandir'}"><Rectangle Width="11" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/></Button>
+                    <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Fermer" ToolTip="{i:Texte 'Fermer : tous les mods s\'éteignent'}" AutomationProperties.Name="{i:Texte 'Fermer'}"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/></Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- liaison et personnage -->
+            <i:Cadre Grid.Row="1" Margin="24,0,24,14" Coin="5" Fond="#191C22" Bord="{x:Static i:Teintes.Trait}" Marge="16,9,12,10">
+                <Grid MinHeight="34">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Rectangle Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Rectangle.Style><Style TargetType="Rectangle"><Setter Property="Fill" Value="{x:Static i:Teintes.Eteint}"/><Style.Triggers><DataTrigger Binding="{Binding Relie}" Value="True"><Setter Property="Fill" Value="{x:Static i:Teintes.Patine}"/></DataTrigger><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Relie}" Value="True"/><Condition Binding="{Binding Distante}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Fill" Value="{x:Static i:Teintes.Ambre}"/></MultiDataTrigger></Style.Triggers></Style></Rectangle.Style>
+                    </Rectangle>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Nom}" Text="{Binding EtatTexte}"/>
+                        <TextBlock Style="{StaticResource Aide}" Text="{Binding EtatAide}" Margin="0,0,20,0" Visibility="{Binding AideVisible, Converter={StaticResource Visible}}"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource Cuivre}" Content="{i:Texte 'Lancer le jeu'}" Command="{x:Static i:Commandes.Jouer}" Visibility="{Binding SansJeu, Converter={StaticResource Visible}}"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Visibility="{Binding Relie, Converter={StaticResource Visible}}">
+                        <TextBlock Text="{Binding NiveauTexte}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,22,0"/>
+                        <i:Coeurs Part="{Binding PartVie}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding VieTexte}" FontSize="13.5" Foreground="{x:Static i:Teintes.Doux}" VerticalAlignment="Center" MinWidth="66" Margin="0,0,18,0"/>
+                        <i:Icone Nom="emeraude" Width="24" Height="24" Margin="0,0,7,0"/><TextBlock Text="{Binding EmeraudesTexte}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    </StackPanel>
+                </Grid>
+            </i:Cadre>
+
+            <ContentControl x:Name="Contenu" Grid.Row="2" Focusable="False"/>
+
+            <!-- messages -->
+            <ItemsControl x:Name="Bulles" Grid.Row="2" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,14" IsHitTestVisible="False"/>
+
+            <!-- barre rapide -->
+            <Border Grid.Row="3" Background="#101216" BorderBrush="#0A0B0E" BorderThickness="0,2,0,0">
+                <Grid Margin="24,10,20,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <ItemsControl ItemsSource="{Binding Barre}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <Button Width="60" Height="60" Margin="0,0,6,0" Command="{x:Static i:Commandes.Basculer}" CommandParameter="{Binding Mod}" MouseRightButtonUp="RetirerDeLaBarre" ToolTip="{Binding Bulle}" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{Binding Bulle}">
+                                <Button.Template><ControlTemplate TargetType="Button">
+                                    <i:Cadre x:Name="C" Fond="#1C1F26" Bord="#3B414D" Trait="3" Coin="3" Relief="-0.4">
+                                        <Grid>
+                                            <Rectangle x:Name="A" Margin="6" Visibility="Collapsed"><Rectangle.Fill><RadialGradientBrush><GradientStop Color="#70FFB23E" Offset="0"/><GradientStop Color="#00FFB23E" Offset="1"/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+                                            <i:Icone x:Name="I" Nom="{Binding Mod.Icone}" Width="36" Height="36" Margin="0,5,0,0"/>
+                                            <i:Icone x:Name="V" Nom="cadenas" Width="18" Height="18" Margin="0,0,4,4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed"/>
+                                            <TextBlock Text="{Binding Touche}" FontSize="10.5" FontWeight="Bold" Foreground="{x:Static i:Teintes.Doux}" Margin="7,3,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                                        </Grid>
+                                    </i:Cadre>
+                                    <ControlTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Actif}" Value="True"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Ambre}"/><Setter TargetName="A" Property="Visibility" Value="Visible"/></DataTrigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Fond" Value="#2A2F39"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Lueur}"/></Trigger>
+                                        <DataTrigger Binding="{Binding Verrouille}" Value="True"><Setter TargetName="I" Property="Opacity" Value="0.3"/><Setter TargetName="V" Property="Visibility" Value="Visible"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Vide}" Value="True"><Setter Property="Opacity" Value="0.55"/></DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate></Button.Template>
+                            </Button>
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ActifsTexte}" Foreground="{x:Static i:Teintes.Doux}" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <i:Levier Leve="{Binding DesActifs, Mode=OneWay}" Command="{x:Static i:Commandes.ToutEteindre}" ToolTip="{i:Texte 'Tout éteindre'}" AutomationProperties.Name="{i:Texte 'Tout éteindre'}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

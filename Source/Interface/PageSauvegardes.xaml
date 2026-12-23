@@ -1,0 +1,23 @@
+<ScrollViewer x:Class="DungeonsTrainer.Interface.PageSauvegardes" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i="clr-namespace:DungeonsTrainer.Interface" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <i:Colonnes Margin="24,0,18,22" LargeurMin="460">
+        <i:Panneau Header="{i:Texte 'Copies de sécurité'}" Note="{i:Texte 'Tes héros hors ligne : ceux en ligne sont gardés par le serveur du jeu. Une copie se fait aussi toute seule, une fois par jour.'}">
+            <i:Panneau.Outils><Button Style="{StaticResource Discret}" Content="{i:Texte 'Ouvrir le dossier'}" Click="Ouvrir"/></i:Panneau.Outils>
+            <StackPanel Margin="18,2,16,6">
+                <DockPanel Margin="0,0,0,10"><Button DockPanel.Dock="Right" Style="{StaticResource Cuivre}" Content="{i:Texte 'Créer une copie'}" Margin="8,0,0,0" Click="Creer"/><TextBox x:Name="Nom" Tag="{i:Texte 'Nom de la copie'}" MaxLength="40"/></DockPanel>
+                <TextBlock x:Name="Vide" Style="{StaticResource Aide}" Text="{i:Texte 'Aucune copie pour l\'instant.'}"/>
+                <ItemsControl x:Name="Liste" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+                    <DockPanel Margin="0,5">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="{i:Texte 'Jeter'}" Click="Jeter" ToolTip="{i:Texte 'Envoie la copie à la corbeille'}"/><Button DockPanel.Dock="Right" Content="{i:Texte 'Restaurer'}" Click="Restaurer" Margin="0,0,6,0" MinWidth="112"/>
+                        <i:Icone Nom="disque" Width="24" Height="24" Margin="0,0,12,0"/><StackPanel><TextBlock Text="{Binding Nom}" Style="{StaticResource Nom}"/><TextBlock Text="{Binding Detail}" Style="{StaticResource Aide}"/></StackPanel>
+                    </DockPanel>
+                </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+        </i:Panneau>
+        <i:Panneau Header="{i:Texte 'Restaurer'}">
+            <StackPanel Margin="18,0,18,8">
+                <TextBlock Style="{StaticResource Texte}" TextWrapping="Wrap" LineHeight="21" Text="{i:Texte 'Ferme le jeu avant de restaurer. Ta partie actuelle est d\'abord mise de côté dans une copie « avant restauration ».'}"/>
+                <TextBlock Style="{StaticResource Aide}" Margin="0,8,0,0" Text="{i:Texte 'Si Xbox demande ensuite quelle version garder, choisis celle de cet appareil.'}"/>
+            </StackPanel>
+        </i:Panneau>
+    </i:Colonnes>
+</ScrollViewer>

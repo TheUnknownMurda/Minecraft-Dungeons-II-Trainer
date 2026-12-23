@@ -1,0 +1,47 @@
+<Grid x:Class="DungeonsTrainer.Interface.PageObjets" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i="clr-namespace:DungeonsTrainer.Interface" Margin="24,0,24,20">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width="348"/></Grid.ColumnDefinitions>
+    <i:Panneau x:Name="Gauche" Header="{i:Texte 'Catalogue'}">
+        <i:Panneau.Outils><StackPanel Orientation="Horizontal" Margin="0,2,-2,-4"><RadioButton x:Name="ModeCatalogue" Style="{StaticResource Pastille}" Content="{i:Texte 'Tout le jeu'}" IsChecked="True" Checked="Changer"/><RadioButton x:Name="ModeSac" Style="{StaticResource Pastille}" Content="{i:Texte 'Mon inventaire'}" Checked="Changer"/></StackPanel></i:Panneau.Outils>
+        <DockPanel Margin="18,0,12,2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,2,6,8"><ToggleButton x:Name="Uniques" DockPanel.Dock="Right" Style="{StaticResource PastilleLibre}" Content="{i:Texte 'Uniques'}" Margin="8,2,0,2" Click="Filtrer"/><TextBox x:Name="Filtre" Tag="{i:Texte 'Chercher un objet'}" TextChanged="Filtrer"/></DockPanel>
+            <ListBox x:Name="Types" DockPanel.Dock="Top" Style="{StaticResource ListePastilles}" SelectionChanged="Filtrer" Margin="0,0,-10,2"/>
+            <TextBlock x:Name="Attente" DockPanel.Dock="Top" Style="{StaticResource Aide}" Margin="2,8,0,8"/>
+            <ListBox x:Name="Liste" Style="{StaticResource Liste}" SelectionChanged="Choisir" Margin="-6,0,0,0">
+                <ListBox.ItemTemplate><DataTemplate>
+                    <DockPanel>
+                        <i:Icone Nom="{Binding Icone}" Width="24" Height="24" Margin="0,0,12,0"/>
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Aide}" Text="{Binding Droite}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="NoWrap"/>
+                        <TextBlock Text="{Binding Titre}" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Texte}"><Style.Triggers><DataTrigger Binding="{Binding Unique}" Value="True"><Setter Property="Foreground" Value="{x:Static i:Teintes.Ambre}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                    </DockPanel>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </i:Panneau>
+
+    <i:Panneau Grid.Column="2" Header="{i:Texte 'Établi'}" VerticalAlignment="Top">
+        <StackPanel Margin="18,0,18,10">
+            <i:Reserve Margin="0,4,0,8"/>
+            <StackPanel x:Name="Vide"><i:Icone Nom="sac" Width="72" Height="72" Terne="True" Margin="0,18,0,16"/><TextBlock Style="{StaticResource Aide}" TextAlignment="Center" Text="{i:Texte 'Choisis un objet dans la liste.'}" Margin="0,0,0,18"/></StackPanel>
+            <StackPanel x:Name="Fiche" Visibility="Collapsed">
+                <DockPanel Margin="0,4,0,14">
+                    <i:Cadre Fond="{x:Static i:Teintes.Creux}" Bord="#0A0B0E" Trait="2" Coin="4" Marge="8" Margin="0,0,14,0"><i:Icone x:Name="Image" Width="48" Height="48"/></i:Cadre>
+                    <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Titre" Style="{StaticResource Nom}" FontSize="17" TextWrapping="Wrap"/><TextBlock x:Name="Detail" Style="{StaticResource Aide}"/></StackPanel>
+                </DockPanel>
+                <DockPanel><TextBlock x:Name="PuissanceTexte" DockPanel.Dock="Right" FontSize="14.5" FontWeight="Bold" Foreground="{x:Static i:Teintes.Ambre}"/><TextBlock Text="{i:Texte 'Puissance'}" Style="{StaticResource Nom}"/></DockPanel>
+                <i:Signal x:Name="Puissance" Margin="0,4,0,2" AutomationProperties.Name="{i:Texte 'Puissance'}"/>
+                <Button Style="{StaticResource Discret}" Content="{i:Texte 'Mettre à mon niveau'}" HorizontalAlignment="Right" Click="Conseiller" Margin="0,0,-8,8" ToolTip="{i:Texte 'La puissance que le jeu attend là où tu es.'}"/>
+                <TextBlock Text="{i:Texte 'Rareté'}" Style="{StaticResource Nom}" Margin="0,0,0,6"/>
+                <ListBox x:Name="Rarete" Style="{StaticResource ListePastilles}" Margin="0,0,-6,8"/>
+                <StackPanel x:Name="Creation" IsEnabled="{Binding Hote, Source={x:Static i:EtatApp.Instance}}">
+                    <Button Style="{StaticResource Cuivre}" Content="{i:Texte 'Ajouter à mon inventaire'}" Click="Ajouter"/>
+                    <Button x:Name="BoutonEquiper" Content="{i:Texte 'Ajouter et équiper'}" Click="AjouterEquiper" Margin="0,8,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="Modification" Visibility="Collapsed" IsEnabled="{Binding Hote, Source={x:Static i:EtatApp.Instance}}">
+                    <Button Style="{StaticResource Cuivre}" Content="{i:Texte 'Appliquer puissance et rareté'}" Click="Modifier"/>
+                    <Button x:Name="BoutonPorter" Content="{i:Texte 'Équiper'}" Click="Porter" Margin="0,8,0,0"/>
+                    <Button x:Name="BoutonRecycler" Content="{i:Texte 'Recycler'}" Click="Recycler" Margin="0,8,0,0" ToolTip="{i:Texte 'L\'objet disparaît contre des émeraudes, comme chez le forgeron.'}"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </i:Panneau>
+</Grid>

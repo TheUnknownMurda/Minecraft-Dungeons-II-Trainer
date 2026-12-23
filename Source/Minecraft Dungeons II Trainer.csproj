@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Minecraft Dungeons II Trainer</AssemblyName>
+    <RootNamespace>DungeonsTrainer</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Ressources\icone.ico</ApplicationIcon>
+    <Version>1.2.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Minecraft Dungeons II Trainer</Product>
+    <AssemblyTitle>Minecraft Dungeons II Trainer</AssemblyTitle>
+    <Company>TheUnknownMurda</Company>
+    <Copyright>Copyright (c) 2026 TheUnknownMurda</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- pas de symboles dans ce qui est publié : ils contiennent les chemins de la machine qui compile -->
+    <DebugType>none</DebugType>
+    <DebugType Condition="'$(Essais)' == '1'">embedded</DebugType>
+    <TieredPGO>true</TieredPGO>
+    <DefineConstants Condition="'$(Essais)' == '1'">$(DefineConstants);ESSAIS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Essais.cs;EssaiFenetre.cs" Condition="'$(Essais)' != '1'" />
+    <Resource Include="Ressources\icone.ico" />
+  </ItemGroup>
+</Project>

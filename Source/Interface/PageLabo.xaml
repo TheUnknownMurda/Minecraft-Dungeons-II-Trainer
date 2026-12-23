@@ -1,0 +1,20 @@
+<Grid x:Class="DungeonsTrainer.Interface.PageLabo" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i="clr-namespace:DungeonsTrainer.Interface" Margin="24,0,24,20">
+    <i:Panneau Header="{i:Texte 'Valeurs internes'}" Note="{i:Texte 'Écris une valeur puis Entrée ; la lampe la garde bloquée. Niveau, expérience et monnaies restent dans ta sauvegarde.'}">
+        <DockPanel Margin="18,2,12,2">
+            <i:Reserve DockPanel.Dock="Top" Margin="0,0,6,10"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,6,8"><ToggleButton x:Name="Toutes" DockPanel.Dock="Right" Style="{StaticResource PastilleLibre}" Content="{i:Texte 'Tout afficher'}" Margin="10,1,0,0" Click="Filtrer"/><TextBox x:Name="Filtre" Tag="{i:Texte 'Chercher une valeur'}" TextChanged="Filtrer"/></DockPanel>
+            <TextBlock x:Name="Attente" DockPanel.Dock="Top" Style="{StaticResource Aide}" Margin="2,8,0,8"/>
+            <ListBox x:Name="Liste" Style="{StaticResource Liste}" Margin="-6,0,0,0">
+                <ListBox.ItemTemplate><DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="110"/><ColumnDefinition Width="130"/><ColumnDefinition Width="46"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Titre}" Style="{StaticResource Texte}"/><TextBlock Text="{Binding Id}" Style="{StaticResource Aide}" FontSize="11.5"/></StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding Texte}" FontSize="15" FontWeight="Bold" Foreground="{x:Static i:Teintes.Lueur}" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,16,0"/>
+                        <TextBox Grid.Column="2" Tag="{i:Texte 'Nouvelle valeur'}" Text="{Binding Saisie, UpdateSourceTrigger=PropertyChanged}" KeyDown="Valider" IsEnabled="{Binding Hote, Source={x:Static i:EtatApp.Instance}}" Height="32" FontSize="13" VerticalAlignment="Center"/>
+                        <i:Lampe Grid.Column="3" Width="38" Height="38" Margin="6,0,0,0" Allumee="{Binding Bloque, Mode=OneWay}" Click="Bloquer" IsEnabled="{Binding Hote, Source={x:Static i:EtatApp.Instance}}" ToolTip="{i:Texte 'Bloquer cette valeur'}" AutomationProperties.Name="{i:Texte 'Bloquer'}"/>
+                    </Grid>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </i:Panneau>
+</Grid>

@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+*.user
+*.exe
+__pycache__/
+
+# copies de sauvegarde et réglages du joueur : jamais publiés
+Trainer Data/
+Sauvegardes/
+Données/
