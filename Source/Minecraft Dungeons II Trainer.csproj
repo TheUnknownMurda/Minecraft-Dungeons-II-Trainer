@@ -11,7 +11,7 @@
     <RootNamespace>DungeonsTrainer</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Ressources\icone.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Minecraft Dungeons II Trainer</Product>
     <AssemblyTitle>Minecraft Dungeons II Trainer</AssemblyTitle>
@@ -30,7 +30,8 @@
     <DefineConstants Condition="'$(Essais)' == '1'">$(DefineConstants);ESSAIS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="Essais.cs;EssaiFenetre.cs" Condition="'$(Essais)' != '1'" />
+    <Compile Remove="Essais.cs;EssaiFenetre.cs;EssaiCarte.cs;EssaiMonde.cs" Condition="'$(Essais)' != '1'" />
     <Resource Include="Ressources\icone.ico" />
+    <EmbeddedResource Include="Ressources\releve.txt" LogicalName="releve.txt" />
   </ItemGroup>
 </Project>

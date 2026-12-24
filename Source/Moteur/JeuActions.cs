@@ -11,6 +11,9 @@ public sealed partial class Jeu
         ulong r = U.Champ(acteur, "RootComponent"); return r == 0 ? default : M.Lire<Vec3>(r + (ulong)U.Offset(r, "RelativeLocation"));
     }
 
+    /// <summary>Direction du personnage, en degrés.</summary>
+    public double Cap { get { ulong r = U.Champ(Pion, "RootComponent"); return r == 0 ? 0 : M.Lire<Vec3>(r + (ulong)U.Offset(r, "RelativeRotation")).Y; } }
+
     public void Deplacer(Vec3 v, ulong acteur = 0) => Appeler(acteur == 0 ? Pion : acteur, "Engine.Actor.K2_SetActorLocation", ("NewLocation", v), ("bSweep", false), ("bTeleport", true));
 
     static byte[] Lieu(Vec3 v)
@@ -77,6 +80,26 @@ public sealed partial class Jeu
         lot.Lancer();
     }
 
+    // ---------------------------------------------------------------- brouillard de la carte
+    const string Matiere = "Engine.MaterialInstanceDynamic."; readonly Dictionary<ulong, float> _brumes = []; Nom? _nomBrume;
+    Nom NomBrume => _nomBrume ??= Statique("Engine.KismetStringLibrary.Conv_StringToName", ("InString", Texte("FogOfWarEnabled"))).Nom();
+
+    /// <summary>
+    /// Enlève le brouillard de la carte et de la mini-carte du jeu, ou le remet comme il était. Seul l'affichage change : l'exploration du joueur reste la même.
+    /// Le jeu crée sa grande carte quand on l'ouvre et refait la petite à chaque voyage : il faut donc y revenir régulièrement.
+    /// </summary>
+    public void Devoiler(bool oui)
+    {
+        if (!oui) { foreach (var (o, v) in _brumes) if (U.Existe(o)) try { Regler(o, v); } catch (ObjetDisparu) { } _brumes.Clear(); return; }
+        ulong c = U.Champ(Controleur, "MiniMapComponent"), m = c == 0 ? 0 : U.Champ(c, "Material");
+        if (m != 0 && Appeler(m, Matiere + "K2_GetScalarParameterValue", ("ParameterName", NomBrume)).Reel() is > 0 and var v0) { _brumes[m] = (float)v0; Regler(m, 0); }
+        foreach (ulong w in Elements("Angelscript.AS_WorldMapMapGrid")) if (U.Champ(w, "FogOfWarImage") is var i and not 0 && M.Lire<float>(i + (ulong)U.Offset(i, "RenderOpacity")) is > 0 and var v1) { _brumes[i] = v1; Regler(i, 0); }
+        void Regler(ulong o, float v) { if (U.NomClasse(o) == "MaterialInstanceDynamic") Appeler(o, Matiere + "SetScalarParameterValue", ("ParameterName", NomBrume), ("Value", v)); else Appeler(o, "UMG.Widget.SetRenderOpacity", ("InOpacity", v)); }
+    }
+
+    /// <summary>Morceaux d'interface présents d'une classe donnée, affichés ou non.</summary>
+    public ulong[] Elements(string classe) => Enumerer("UMG.WidgetBlueprintLibrary.GetAllWidgetsOfClass", "WidgetClass", "FoundWidgets", classe).Where(U.Existe).ToArray();
+
     public void Console(string commande) => Statique("Engine.KismetSystemLibrary.ExecuteConsoleCommand", ("WorldContextObject", Controleur), ("Command", Texte(commande)));
     public float VariableConsole(string nom) => (float)Statique("Engine.KismetSystemLibrary.GetConsoleVariableFloatValue", ("VariableName", Texte(nom))).Reel();
 
@@ -111,13 +134,13 @@ public sealed partial class Jeu
     // ---------------------------------------------------------------- acteurs
     readonly Dictionary<string, byte[]> _listes = [];
     /// <summary>Acteurs chargés d'une classe. Le tableau rendu par le jeu est réutilisé pour ne pas consommer sa mémoire.</summary>
-    public ulong[] Acteurs(string classe)
+    public ulong[] Acteurs(string classe) => Enumerer("Engine.GameplayStatics.GetAllActorsOfClass", "ActorClass", "OutActors", classe);
+    ulong[] Enumerer(string fonction, string parametre, string sortie, string classe)
     {
-        const string f = "Engine.GameplayStatics.GetAllActorsOfClass"; string cle = Monde + classe;
-        var args = new List<(string, object)> { ("WorldContextObject", Controleur), ("ActorClass", Classe(classe)) };
-        if (_listes.TryGetValue(cle, out var t)) args.Add(("OutActors", t));
-        var r = Statique(f, [.. args]); _listes[cle] = r.Champ("OutActors").ToArray();
-        var (a, n) = r.Liste("OutActors"); if (a == 0 || n is <= 0 or > 20000) return [];
+        string cle = Monde + classe; var args = new List<(string, object)> { ("WorldContextObject", Controleur), (parametre, Classe(classe)) };
+        if (_listes.TryGetValue(cle, out var t)) args.Add((sortie, t));
+        var r = Statique(fonction, [.. args]); _listes[cle] = r.Champ(sortie).ToArray();
+        var (a, n) = r.Liste(sortie); if (a == 0 || n is <= 0 or > 20000) return [];
         var d = M.Octets(a, n * 8); var s = new ulong[n]; Buffer.BlockCopy(d, 0, s, 0, d.Length); return s;
     }
 

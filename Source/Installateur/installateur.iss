@@ -338,5 +338,7 @@ begin
   begin
     DelTree(D, True, True, True);
     RemoveDir(ExpandConstant('{app}'));
-  end;
+  end
+  else
+    DelTree(D + '\Map', True, True, True);  // images que le jeu redessine
 end;

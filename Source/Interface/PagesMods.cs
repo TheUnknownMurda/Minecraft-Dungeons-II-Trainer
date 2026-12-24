@@ -23,6 +23,9 @@ static class Aides
     }
     public static bool Contient(string texte, string recherche) { string t = Simple(texte); return Simple(recherche).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(t.Contains); }
 
+    /// <summary>Oublie une confirmation en attente.</summary>
+    public static void Renoncer(Button b) { if (b.Tag is DispatcherTimer t) { t.Stop(); b.Content = t.Tag; b.Tag = null; } }
+
     /// <summary>Premier clic : demande confirmation. Second clic dans les trois secondes : agit.</summary>
     public static bool Confirme(Button b)
     {

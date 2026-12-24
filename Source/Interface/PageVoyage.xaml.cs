@@ -7,11 +7,12 @@ namespace DungeonsTrainer.Interface;
 
 public partial class PageVoyage : DockPanel
 {
-    readonly EtatApp _e = EtatApp.Instance; List<(string Region, string Titre, Vec3 Pos)> _stations = [], _lieux = []; Vec3? _avant;
+    readonly EtatApp _e = EtatApp.Instance; List<(string Region, string Titre, Vec3 Pos)> _stations = [], _lieux = [];
 
     public PageVoyage()
     {
-        InitializeComponent(); Modes.ItemsSource = new[] { "Stations", "Donjons et lieux", "Mes repères" }.Select(Tr); Modes.SelectedIndex = 0; ListeReperes.ItemsSource = _e.Preferences.Reperes.ToList();
+        InitializeComponent(); Modes.ItemsSource = new[] { "Stations", "Donjons et lieux", "Mes repères" }.Select(Tr); Modes.SelectedIndex = 0; Retour.SetBinding(IsEnabledProperty, new System.Windows.Data.Binding(nameof(Trajets.PeutRevenir)) { Source = _e.Trajets });
+        IsVisibleChanged += (_, _) => { if (IsVisible) ListeReperes.ItemsSource = _e.Preferences.Reperes.ToList(); };                                           // la carte a pu en ajouter
         Contenu.Stations.Suivre(this, Attente, "les destinations", l => { _stations = l.Select(s => (s.RegionTitre, s.Titre, s.Position)).ToList(); Afficher(this, null!); });
         Contenu.Lieux.Suivre(this, Attente, "les destinations", l => { _lieux = l.Select(s => (s.Region, s.Titre, s.Position)).ToList(); Afficher(this, null!); });
     }
@@ -27,11 +28,8 @@ public partial class PageVoyage : DockPanel
         }
     }
 
-    void Aller(string titre, Vec3 v)
-    {
-        _e.Faire(titre, j => { var p = j.Position(); j.Voyager(v); _avant = p; return Tr("En route"); }, () => Retour.IsEnabled = true);
-    }
-    void Revenir(object s, RoutedEventArgs e) { if (_avant is { } v) Aller(Tr("Retour"), v); }
+    void Aller(string titre, Vec3 v) => _e.Trajets.Aller(titre, v);
+    void Revenir(object s, RoutedEventArgs e) => _e.Trajets.Revenir();
 
     void ToucheRepere(object s, KeyEventArgs e) { if (e.Key == Key.Enter) Enregistrer(s, e); }
     async void Enregistrer(object s, RoutedEventArgs e)
@@ -46,6 +44,6 @@ public partial class PageVoyage : DockPanel
     }
     void Garder() { ListeReperes.ItemsSource = _e.Preferences.Reperes.ToList(); _e.Preferences.Ecrire(); }
     static Repere? De(object s) => (s as FrameworkElement)?.DataContext as Repere;
-    void AllerRepere(object s, RoutedEventArgs e) { if (De(s) is { } r) Aller(r.Nom, new Vec3(r.X, r.Y, r.Z)); }
+    void AllerRepere(object s, RoutedEventArgs e) { if (De(s) is { } r) _e.Trajets.Aller(r.Nom, new(r.X, r.Y, r.Z)); }
     void Supprimer(object s, RoutedEventArgs e) { if (De(s) is { } r && Aides.Confirme((Button)s)) { _e.Preferences.Reperes.Remove(r); Garder(); } }
 }

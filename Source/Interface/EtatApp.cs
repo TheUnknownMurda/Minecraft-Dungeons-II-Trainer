@@ -8,7 +8,14 @@ using DungeonsTrainer.Moteur;
 
 namespace DungeonsTrainer.Interface;
 
-public sealed class Repere { public string Nom { get; set; } = ""; public double X { get; set; } public double Y { get; set; } public double Z { get; set; } }
+public sealed class Repere { public string Nom { get; set; } = ""; public double X { get; set; } public double Y { get; set; } public double Z { get; set; } public string Region { get; set; } = ""; /* carte où il a été posé */ }
+
+/// <summary>Ce que le joueur a choisi de voir sur la carte, et ce qu'il y a coché.</summary>
+public sealed class ChoixCarte
+{
+    public List<string> Caches { get; set; } = [.. Calque.Discrets]; public HashSet<string> Faits { get; set; } = []; public string Region { get; set; } = "";
+    public bool Volet { get; set; } = true; public bool Options { get; set; } public bool Suivre { get; set; } = true; public bool Ouverts { get; set; } public bool SansFaits { get; set; } public bool Inexplore { get; set; }
+}
 public sealed class Profil { public string Nom { get; set; } = ""; public Dictionary<string, string> Mods { get; set; } = []; }
 
 /// <summary>Préférences, gardées dans un fichier à côté du programme.</summary>
@@ -18,6 +25,7 @@ public sealed class Preferences
     public string[] Touches { get; set; } = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"];
     public string ToucheFenetre { get; set; } = "F10";
     public string ToucheStop { get; set; } = "F11";
+    public string ToucheCarte { get; set; } = "";
     public bool Raccourcis { get; set; } = true;
     public bool Messages { get; set; } = true;
     public bool SansBordure { get; set; } = true;
@@ -26,6 +34,7 @@ public sealed class Preferences
     public Dictionary<string, string> Session { get; set; } = [];
     public List<Profil> Profils { get; set; } = [];
     public List<Repere> Reperes { get; set; } = [];
+    public ChoixCarte Carte { get; set; } = new();
     public double Largeur { get; set; } = 1240; public double Hauteur { get; set; } = 820;
     /// <summary>Coin de la fenêtre en pixels d'écran, pour la retrouver au même endroit, même sur un second écran.</summary>
     public int[]? Coin { get; set; }
@@ -35,6 +44,9 @@ public sealed class Preferences
     static string Fichier => Path.Combine(Dossier, "settings.json");
     static string TrouverDossier()
     {
+#if ESSAIS
+        if (Environment.GetEnvironmentVariable("DONNEES") is { Length: > 0 } essai) { Directory.CreateDirectory(essai); return essai; }
+#endif
         string d = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory, "Trainer Data");
         try { Directory.CreateDirectory(d); string t = Path.Combine(d, ".test"); File.WriteAllText(t, ""); File.Delete(t); return d; }
         catch { d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Minecraft Dungeons II Trainer"); Directory.CreateDirectory(d); return d; }
@@ -80,8 +92,8 @@ public sealed class EtatApp : Observable
 
     public Page[] Pages { get; } =
     [
-        new("Accueil", "lampe", "Choisis un pack et joue."), new("Joueur", "tete", "Survie et déplacement."), new("Combat", "epee", "Dégâts, tir et effets permanents."), new("Ennemis", "crane", "Gèle, élimine ou fais apparaître des monstres."),
-        new("Butin", "coffre", "Expérience, objets et émeraudes."), new("Objets", "sac", "Tout le catalogue du jeu et ton inventaire."), new("Monde", "soleil", "Heure du jour et vitesse du temps."), new("Voyage", "boussole", "Va où tu veux, d'un clic."),
+        new("Accueil", "lampe", "Choisis un pack et joue."), new("Carte", "carte", "Où tu es, ce qui t'entoure et comment y aller."), new("Joueur", "tete", "Survie et déplacement."), new("Combat", "epee", "Dégâts, tir et effets permanents."), new("Ennemis", "crane", "Gèle, élimine ou fais apparaître des monstres."),
+        new("Butin", "coffre", "Expérience, objets et émeraudes."), new("Objets", "sac", "Tout le catalogue du jeu et ton inventaire."), new("Monde", "soleil", "Heure du jour, vitesse du temps et brouillard de la carte."), new("Voyage", "boussole", "Va où tu veux, d'un clic."),
         new("Caméra", "camera", "Point de vue, image et performances."), new("Sauvegardes", "disque", "Copies de sécurité de ta partie."), new("Labo", "fiole", "Toutes les valeurs internes du personnage."), new("Réglages", "engrenage", "Raccourcis, sons et profils.")
     ];
     Page _page; public Page Page { get => _page; set { if (value != null && Poser(ref _page, value) && _recherche != "") { _recherche = ""; Signaler(nameof(Recherche)); } } }
@@ -119,6 +131,11 @@ public sealed class EtatApp : Observable
     /// <summary>Message bref, affiché dans le trainer et par-dessus le jeu.</summary>
     public event Action<string, string, bool>? Message;
     public void Dire(string titre, string detail, bool bon = true) => Message?.Invoke(titre, detail, bon);
+
+    public Trajets Trajets { get; } = new();
+    public Guide Guide { get; } = new();
+    bool _carteVisible; /// <summary>La carte est à l'écran. Le moteur ne suit le joueur que pour elle et pour le guide.</summary>
+    public bool CarteVisible { get => _carteVisible; set { _carteVisible = value; Machine.Suivi = value || Guide.Actif; } }
 
     public Pack[] Packs { get; }
     /// <summary>Mods allumés, pour l'accueil.</summary>
@@ -193,6 +210,40 @@ public sealed class EtatApp : Observable
     {
         try { Process.Start(new ProcessStartInfo("explorer.exe", @"shell:AppsFolder\Microsoft.MinecraftDungeons2_8wekyb3d8bbwe!AppMinecraftDungeonsIIShipping") { UseShellExecute = true }); Instance.Dire(Tr("Lancement du jeu"), Tr("Il s'ouvre dans quelques secondes.")); }
         catch (Exception e) { Instance.Dire(Tr("Impossible de lancer le jeu"), e.Message, false); }
+    }
+}
+
+/// <summary>Téléportations demandées depuis l'interface, et le moyen d'en revenir.</summary>
+public sealed class Trajets : Observable
+{
+    Vec3? _avant; public bool PeutRevenir => _avant != null;
+
+    public void Aller(string titre, Vec3 v)
+    {
+        var e = EtatApp.Instance; if (e is { Etat: Etat.Occupe, Hote: true }) e.Dire(titre, Tr("Le jeu est en pause : tu partiras à la reprise."));
+        e.Faire(titre, j => { var p = j.Position(); j.Voyager(v); _avant = p; return Tr("En route"); }, () => { Signaler(nameof(PeutRevenir)); e.Machine.RelireLeMonde(); });
+    }
+
+    public void Revenir() { if (_avant is { } v) Aller(Tr("Retour"), v); }
+}
+
+/// <summary>Endroit vers lequel une flèche mène le joueur, par-dessus le jeu et sur la carte.</summary>
+public sealed class Guide : Observable
+{
+    public sealed record But(string Id, string Titre, Vec3 Position, string Region);
+    But? _vers; public But? Vers { get => _vers; private set { if (Poser(ref _vers, value)) { Signaler(nameof(Actif)); var e = EtatApp.Instance; e.Machine.Suivi = Actif || e.CarteVisible; if (Actif) e.Machine.RelireLeMonde(); } } }
+    public bool Actif => _vers != null;
+    public void Mener(string id, string titre, Vec3 p, string region) => Vers = new(id, titre, p, region);
+    public void Arreter() => Vers = null;
+
+    /// <summary>Où marcher maintenant : le but, ou ce qui mène à sa carte s'il est sur une autre. Rien quand il faut d'abord sortir.</summary>
+    public (Vec3? Point, string Mention) Etape(Plan? plan, Situation? s)
+    {
+        if (_vers is not { } b) return (null, ""); if (s == null || plan == null) return (b.Position, "");
+        if (s.Dedans) return (null, Tr("Sors d'abord d'ici")); if (b.Region == "" || s.Region == b.Region || s.Region == "") return (b.Position, "");
+        var ici = EtatApp.Instance.Machine.Pose?.Position ?? default; var la = plan.Marques.Where(m => Region.De(m.Zone) == s.Region).ToList();
+        if (la.Where(m => m.Sorte == Sorte.Passage && Region.De(m.Derriere) == b.Region).MinBy(m => m.Position.Distance(ici)) is { } p) return (p.Position, p.Titre);
+        return la.Where(m => m.Sorte == Sorte.Station && s.Decouverts.Contains(m.Id)).MinBy(m => m.Position.Distance(ici)) is { } g ? (g.Position, Trf($"En wagonnet, depuis {g.Titre}")) : (null, Tr("Sur une autre carte"));
     }
 }
 

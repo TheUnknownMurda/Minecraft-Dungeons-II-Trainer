@@ -133,6 +133,9 @@ public sealed partial class Jeu : IDisposable
             _appels.Add(new(objet, ix, f.Adresse, b)); _f.Add(f); return this;
         }
 
+        /// <summary>Rien de la suite n'est exécuté si l'un de ces objets a disparu.</summary>
+        public Lot Exiger(params ulong[] objets) { foreach (ulong o in objets) { int k = j.U.IndexDe(o); if (k < 0) throw new ObjetDisparu(); _appels.Add(new(o, k, 0, null)); } return this; }
+
         static ulong Ranger(Span<byte> d, Propriete p, object v)
         {
             switch (v)

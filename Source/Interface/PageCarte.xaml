@@ -1,0 +1,156 @@
+<Grid x:Class="DungeonsTrainer.Interface.PageCarte" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i="clr-namespace:DungeonsTrainer.Interface" Background="#0E1116" ClipToBounds="True">
+    <Grid.Resources>
+        <!-- famille de repères -->
+        <Style x:Key="LigneCalque" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Texte}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+                <StackPanel Background="Transparent">
+                    <Rectangle Height="1" Fill="{x:Static i:Teintes.Trait}" Margin="14,4" Visibility="{Binding Debut, Converter={StaticResource Visible}}"/>
+                    <Border x:Name="F" Padding="14,1,14,1">
+                        <DockPanel>
+                            <i:Cadre x:Name="C" Width="24" Height="24" Fond="#22262E" Bord="{Binding Pinceau}" Trait="1.5" Coin="2" Marge="3" Margin="0,0,10,0"><i:Icone x:Name="I" Nom="{Binding Icone}" Width="18" Height="18"/></i:Cadre>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Compte}" FontSize="12.5" Foreground="{x:Static i:Teintes.Doux}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <TextBlock Text="{Binding Nom}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsChecked" Value="False"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Trait}"/><Setter TargetName="C" Property="Fond" Value="{x:Static i:Teintes.Creux}"/><Setter TargetName="I" Property="Opacity" Value="0.25"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Eteint}"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="#14FFFFFF"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Lueur}"/><Setter TargetName="F" Property="Background" Value="#14FFFFFF"/></Trigger>
+                    <DataTrigger Binding="{Binding Vide}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="OptionCarte" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Texte}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+                <Border x:Name="F" Padding="13,2,14,2" Background="Transparent"><DockPanel><i:Lampe Width="26" Height="26" Allumee="{TemplateBinding IsChecked}" IsHitTestVisible="False" Focusable="False" Margin="0,0,9,0"/><TextBlock Text="{TemplateBinding Content}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="#14FFFFFF"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{x:Static i:Teintes.Lueur}"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="Outil" TargetType="Button">
+            <Setter Property="Width" Value="40"/><Setter Property="Height" Value="40"/><Setter Property="Margin" Value="0,6,0,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <i:Cadre x:Name="C" Fond="#F01A1D23" Bord="{x:Static i:Teintes.Trait}" Coin="3"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></i:Cadre>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Fond" Value="#2A2F39"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="C" Property="Fond" Value="{x:Static i:Teintes.Creux}"/></Trigger>
+                    <Trigger Property="Tag" Value="on"><Setter TargetName="C" Property="Fond" Value="#4A2F25"/><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Cuivre}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style x:Key="Pastille" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Texte}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <i:Cadre x:Name="C" Fond="#F21A1D23" Bord="{x:Static i:Teintes.Trait}" Coin="4" Marge="11,6,14,8"><ContentPresenter VerticalAlignment="Center"/></i:Cadre>
+                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Fond" Value="#2A2F39"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <!-- cartes, en onglets serrés -->
+        <Style x:Key="Onglet" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{x:Static i:Teintes.Doux}"/><Setter Property="FontSize" Value="12.5"/><Setter Property="Margin" Value="0,0,5,5"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                <i:Cadre x:Name="C" Fond="{x:Static i:Teintes.Creux}" Bord="{x:Static i:Teintes.Trait}" Coin="3" Marge="8,4,8,6"><ContentPresenter HorizontalAlignment="Center"/></i:Cadre>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Fond" Value="{x:Static i:Teintes.Survol}"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="C" Property="Fond" Value="#4A2F25"/><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Cuivre}"/><Setter Property="Foreground" Value="{x:Static i:Teintes.Lueur}"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="C" Property="Bord" Value="{x:Static i:Teintes.Lueur}"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Grid.Resources>
+
+    <Border x:Name="Place"/>
+
+    <!-- volet : chercher et choisir -->
+    <i:Cadre x:Name="Volet" Width="266" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Fond="#F21A1D23" Bord="{x:Static i:Teintes.Trait}" Coin="5" Marge="0,12,0,8">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="12,0,8,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Padding="6" Margin="4,0,0,0" Click="Replier" ToolTip="{i:Texte 'Replier'}" AutomationProperties.Name="{i:Texte 'Replier'}"><i:Icone Nom="replier" Width="12" Height="12"/></Button>
+                <Grid>
+                    <TextBox x:Name="Cherche" Tag="{i:Texte 'Chercher un lieu'}" Padding="34,0,30,0" Height="36" TextChanged="Chercher" PreviewKeyDown="ToucheCherche" ToolTip="{i:Texte 'Ctrl + F'}" AutomationProperties.Name="{i:Texte 'Chercher un lieu'}"/>
+                    <i:Icone Nom="loupe" Width="18" Height="18" Terne="True" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                    <Button Style="{StaticResource Discret}" Content="&#x2715;" HorizontalAlignment="Right" Padding="8,4" Margin="0,0,3,0" VerticalAlignment="Center" Click="Vider" Visibility="{Binding Text, ElementName=Cherche, Converter={StaticResource SiTexte}}" AutomationProperties.Name="{i:Texte 'Effacer la recherche'}"/>
+                </Grid>
+            </DockPanel>
+            <TextBlock x:Name="Rien" DockPanel.Dock="Top" Style="{StaticResource Aide}" Margin="16,12,14,6" Visibility="Collapsed" Text="{i:Texte 'Aucun lieu ne correspond.'}"/>
+            <ListBox x:Name="Resultats" DockPanel.Dock="Top" Style="{StaticResource Liste}" Margin="8,8,4,0" Visibility="Collapsed" MaxHeight="520" PreviewMouseLeftButtonUp="ChoisirResultat" AutomationProperties.Name="{i:Texte 'Lieux trouvés'}">
+                <ListBox.ItemTemplate><DataTemplate>
+                    <DockPanel><i:Icone Nom="{Binding Icone}" Width="24" Height="24" Margin="0,0,10,0"/><StackPanel><TextBlock Text="{Binding Titre}" Style="{StaticResource Nom}" FontSize="13.5"/><TextBlock Text="{Binding Sous}" Style="{StaticResource Aide}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+                </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <DockPanel x:Name="Choix">
+                <ListBox x:Name="Cartes" DockPanel.Dock="Top" Style="{StaticResource ListePastilles}" ItemContainerStyle="{StaticResource Onglet}" DisplayMemberPath="Titre" Margin="12,9,6,0" SelectionChanged="ChangerDeCarte" AutomationProperties.Name="{i:Texte 'Cartes'}"/>
+                <DockPanel DockPanel.Dock="Top" Margin="14,3,8,1">
+                    <Button x:Name="Plis" DockPanel.Dock="Right" Style="{StaticResource Discret}" Click="PlierOptions" FontSize="12.5" Padding="7,2,7,4"><StackPanel Orientation="Horizontal"><TextBlock Text="{i:Texte 'Options'}"/><TextBlock x:Name="PlisSens" Text="&#x25BE;" Margin="5,0,0,0"/></StackPanel></Button>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="{i:Texte 'Rien'}" Click="Aucun" FontSize="12.5" Padding="7,2,7,4"/><Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="{i:Texte 'Tout'}" Click="Tous" FontSize="12.5" Padding="7,2,7,4"/>
+                    <TextBlock Text="{i:Texte 'Afficher'}" Foreground="{x:Static i:Teintes.Doux}" FontSize="12.5" VerticalAlignment="Center"/>
+                </DockPanel>
+                <StackPanel x:Name="OptionsCarte" DockPanel.Dock="Bottom" Visibility="Collapsed">
+                    <Rectangle Height="1" Fill="{x:Static i:Teintes.Trait}" Margin="14,5"/>
+                    <CheckBox x:Name="OptOuverts" Style="{StaticResource OptionCarte}" Content="{i:Texte 'Donjons ouverts seulement'}" Click="Options" ToolTip="{i:Texte 'Ne montre que les donjons et les failles où tu peux entrer en ce moment.'}"/>
+                    <DockPanel><Button x:Name="Oublier" DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="{i:Texte 'Tout décocher'}" Click="ToutDecocher" FontSize="12.5" Padding="7,2,14,4" ToolTip="{i:Texte 'Oublie tout ce que tu as marqué comme fait.'}"/><CheckBox x:Name="OptFaits" Style="{StaticResource OptionCarte}" Content="{i:Texte 'Cacher ce qui est fait'}" Click="Options"/></DockPanel>
+                    <CheckBox x:Name="OptBrume" Style="{StaticResource OptionCarte}" Content="{i:Texte 'Assombrir l\'inexploré'}" Click="Options"/>
+                    <CheckBox x:Name="OptVoile" Style="{StaticResource OptionCarte}" Content="{i:Texte 'Dévoiler la carte du jeu'}" ToolTip="{i:Texte 'Enlève le brouillard de la carte et de la mini-carte, dans le jeu. Ton exploration ne change pas.'}"/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="Calques" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate><ToggleButton Style="{StaticResource LigneCalque}" IsChecked="{Binding Visible}" Click="Filtrer" MouseEnter="Survoler" MouseLeave="Quitter" MouseRightButtonUp="Seul" ToolTip="{Binding Bulle}" ToolTipService.InitialShowDelay="900" AutomationProperties.Name="{Binding Nom}"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl></ScrollViewer>
+            </DockPanel>
+        </DockPanel>
+    </i:Cadre>
+    <Button x:Name="Deplier" Style="{StaticResource Outil}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Visibility="Collapsed" Click="Replier" ToolTip="{i:Texte 'Chercher et filtrer'}" AutomationProperties.Name="{i:Texte 'Chercher et filtrer'}"><i:Icone Nom="filtre" Width="24" Height="24"/></Button>
+
+    <!-- tempête d'âmes en cours ou à venir -->
+    <Button x:Name="Orage" Style="{StaticResource Pastille}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="294,14,0,0" Click="VoirTempete" Visibility="Collapsed" Focusable="False">
+        <StackPanel Orientation="Horizontal"><i:Icone Nom="ame" Width="24" Height="24" Margin="0,0,10,0"/><StackPanel MaxWidth="250"><TextBlock x:Name="OrageTitre" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="OrageDetail" FontSize="12.5" Foreground="{x:Static i:Teintes.Doux}"/></StackPanel></StackPanel>
+    </Button>
+
+    <!-- outils -->
+    <StackPanel x:Name="Outils" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,14">
+        <Button x:Name="Retour" Style="{StaticResource Outil}" Click="Revenir" Visibility="Collapsed" ToolTip="{i:Texte 'Revenir où j\'étais'}" AutomationProperties.Name="{i:Texte 'Revenir où j\'étais'}"><i:Icone Nom="retour" Width="24" Height="24"/></Button>
+        <Button x:Name="Moi" Style="{StaticResource Outil}" Click="Recentrer" ToolTip="{i:Texte 'Suivre mon personnage (Début)'}" AutomationProperties.Name="{i:Texte 'Suivre mon personnage'}"><i:Icone Nom="viseur" Width="24" Height="24"/></Button>
+        <Button Style="{StaticResource Outil}" Click="Zoomer" ToolTip="{i:Texte 'Zoomer (molette ou +)'}" AutomationProperties.Name="{i:Texte 'Zoomer'}"><i:Icone Nom="plus" Width="24" Height="24"/></Button>
+        <Button Style="{StaticResource Outil}" Margin="0,-1,0,0" Click="Dezoomer" ToolTip="{i:Texte 'Dézoomer (molette ou −)'}" AutomationProperties.Name="{i:Texte 'Dézoomer'}"><i:Icone Nom="moins" Width="24" Height="24"/></Button>
+        <Button Style="{StaticResource Outil}" Click="ToutVoir" ToolTip="{i:Texte 'Voir toute la carte (Fin)'}" AutomationProperties.Name="{i:Texte 'Voir toute la carte'}"><i:Icone Nom="monde" Width="24" Height="24"/></Button>
+        <Button x:Name="Plein" Style="{StaticResource Outil}" Click="Agrandir" ToolTip="{i:Texte 'Carte en grand (Échap pour revenir)'}" AutomationProperties.Name="{i:Texte 'Carte en grand'}"><i:Icone x:Name="PleinIcone" Nom="agrandir" Width="24" Height="24"/></Button>
+    </StackPanel>
+    <StackPanel x:Name="Regle" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,66,16" IsHitTestVisible="False"><TextBlock x:Name="RegleTexte" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center"><TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="4" Opacity="1"/></TextBlock.Effect></TextBlock><Border x:Name="RegleTrait" Height="7" BorderBrush="{x:Static i:Teintes.Texte}" BorderThickness="2,0,2,2" Background="#55000000"/></StackPanel>
+
+    <!-- ce que fait le trainer -->
+    <i:Cadre x:Name="Travail" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Fond="#F2121419" Bord="{x:Static i:Teintes.Cuivre}" Coin="4" Marge="16,8,16,10" Visibility="Collapsed" IsHitTestVisible="False">
+        <StackPanel><TextBlock x:Name="TravailTexte" FontSize="13" HorizontalAlignment="Center"/><Grid x:Name="TravailPiste" Height="4" Width="240" Margin="0,7,0,0" Background="{x:Static i:Teintes.RougeSourd}"><Rectangle x:Name="TravailPart" HorizontalAlignment="Left" Fill="{x:Static i:Teintes.Ambre}"/></Grid></StackPanel>
+    </i:Cadre>
+
+    <!-- aucune carte encore -->
+    <Border x:Name="Vierge" Background="{x:Static i:Teintes.Fond}" Visibility="Collapsed">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="430">
+            <i:Icone Nom="carte" Width="72" Height="72" HorizontalAlignment="Center"/>
+            <i:TextePixel x:Name="ViergeTitre" Point="2" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+            <TextBlock x:Name="ViergeTexte" Style="{StaticResource Texte}" Foreground="{x:Static i:Teintes.Doux}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="21" Margin="0,8,0,0"/>
+            <Button Style="{StaticResource Cuivre}" Content="{i:Texte 'Lancer le jeu'}" Command="{x:Static i:Commandes.Jouer}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="{Binding SansJeu, Source={x:Static i:EtatApp.Instance}, Converter={StaticResource Visible}}"/>
+        </StackPanel>
+    </Border>
+
+    <!-- fiche du lieu choisi -->
+    <i:Cadre x:Name="Fiche" Width="304" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" Fond="#F8191C22" Bord="{x:Static i:Teintes.Cuivre}" Coin="5" Marge="16,14,12,15" Visibility="Collapsed">
+        <StackPanel>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Discret}" Content="&#x2715;" Padding="8,4" VerticalAlignment="Top" Margin="4,-3,-3,0" Click="FermerFiche" AutomationProperties.Name="{i:Texte 'Fermer'}"/>
+                <i:Cadre x:Name="FicheCadre" Width="44" Height="44" Fond="#22262E" Trait="2" Coin="3" Marge="4" Margin="0,1,12,0" VerticalAlignment="Top"><i:Icone x:Name="FicheIcone" Width="36" Height="36"/></i:Cadre>
+                <StackPanel VerticalAlignment="Center"><TextBlock x:Name="FicheTitre" Style="{StaticResource Nom}" FontSize="15.5" TextWrapping="Wrap"/><TextBlock x:Name="FicheLieu" Style="{StaticResource Aide}"/></StackPanel>
+            </DockPanel>
+            <DockPanel x:Name="FicheEtat" Margin="1,12,0,0"><Rectangle x:Name="FicheVoyant" Width="10" Height="10" VerticalAlignment="Top" Margin="0,4,10,0"/><TextBlock x:Name="FicheEtatTexte" FontSize="13.5" TextWrapping="Wrap"/></DockPanel>
+            <TextBlock x:Name="FicheDetail" Style="{StaticResource Aide}" Margin="1,8,4,0"/>
+            <TextBlock x:Name="FicheDistance" Style="{StaticResource Aide}" Margin="1,8,0,0"/>
+            <DockPanel x:Name="FicheNom" Margin="0,12,4,0"><Button x:Name="Nommer" DockPanel.Dock="Right" Content="{i:Texte 'Enregistrer'}" Click="Enregistrer" Margin="8,0,0,0"/><TextBox x:Name="NomRepere" Tag="{i:Texte 'Nom du repère'}" MaxLength="40" KeyDown="ToucheRepere" AutomationProperties.Name="{i:Texte 'Nom du repère'}"/></DockPanel>
+            <WrapPanel Margin="0,14,0,-7">
+                <Button x:Name="Partir" Style="{StaticResource Cuivre}" Click="Aller" Margin="0,0,7,7"><StackPanel Orientation="Horizontal"><i:Icone x:Name="PartirVerrou" Nom="cadenas" Width="12" Height="12" Margin="0,0,7,0" Visibility="Collapsed"/><TextBlock Text="{i:Texte 'Y aller'}"/></StackPanel></Button>
+                <Button x:Name="Mener" Click="Guider" Margin="0,0,7,7" ToolTip="{i:Texte 'Une flèche te montre le chemin dans le jeu.'}"/>
+                <Button x:Name="Cocher" Click="Fait" Margin="0,0,7,7"/>
+                <Button x:Name="Lier" Click="VoirPaire" Margin="0,0,7,7"/>
+                <Button x:Name="Jeter" Style="{StaticResource Discret}" Content="{i:Texte 'Supprimer'}" Click="Supprimer" Margin="0,0,0,7"/>
+            </WrapPanel>
+        </StackPanel>
+    </i:Cadre>
+</Grid>

@@ -11,7 +11,7 @@ namespace DungeonsTrainer.Interface;
 public sealed class Raccourcis
 {
     readonly HwndSource _s; readonly DispatcherTimer _t; readonly Dictionary<int, Action> _actions = []; bool _pris; string _cle = "";
-    public event Action? Fenetre;
+    public event Action? Fenetre, Carte;
     /// <summary>Suspendu pendant la saisie d'une nouvelle touche.</summary>
     public bool Suspendu { get; set; }
 
@@ -24,12 +24,12 @@ public sealed class Raccourcis
     void Actualiser()
     {
         var e = EtatApp.Instance; bool devant = e.Machine.JeuDevant || Natif.GetForegroundWindow() == _s.Handle;
-        bool voulu = devant && e.Preferences.Raccourcis && !Suspendu; string cle = string.Join('|', e.Barre.Select(b => b.Touche + (b.Vide ? "-" : "+"))) + e.Preferences.ToucheFenetre + e.Preferences.ToucheStop;
+        bool voulu = devant && e.Preferences.Raccourcis && !Suspendu; string cle = string.Join('|', e.Barre.Select(b => b.Touche + (b.Vide ? "-" : "+"))) + e.Preferences.ToucheFenetre + "|" + e.Preferences.ToucheStop + "|" + e.Preferences.ToucheCarte;
         if (voulu == _pris && cle == _cle) return;
         foreach (int id in _actions.Keys) Natif.UnregisterHotKey(_s.Handle, id);
         _actions.Clear(); _pris = voulu; _cle = cle; if (!voulu) return;
         foreach (var b in e.Barre) if (!b.Vide) Prendre(b.Touche, () => Declencher(b.Mod!));
-        Prendre(e.Preferences.ToucheFenetre, () => Fenetre?.Invoke()); Prendre(e.Preferences.ToucheStop, () => Commandes.ToutEteindre.Execute(null));
+        Prendre(e.Preferences.ToucheFenetre, () => Fenetre?.Invoke()); Prendre(e.Preferences.ToucheStop, () => Commandes.ToutEteindre.Execute(null)); Prendre(e.Preferences.ToucheCarte, () => Carte?.Invoke());
     }
 
     void Prendre(string touche, Action a)

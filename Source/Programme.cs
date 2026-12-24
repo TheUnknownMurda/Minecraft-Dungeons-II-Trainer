@@ -18,6 +18,7 @@ public static class Programme
         if (args.Length > 1 && args[0] == "--rendu") return Rendu.Lancer(args);
         if (args.Length > 0 && args[0] == "--sansjeu") { Moteur.Machine.Processus = "aucun jeu"; return Ouvrir(); }
         if (args.Length > 1 && args[0] == "--fenetre") return Ouvrir(f => EssaiFenetre.Suivre(f, args[1]));
+        if (args.Length > 1 && args[0] == "--carte") return Ouvrir(f => EssaiFenetre.Carte(f, args[1], args[2..]));
 #endif
         return Ouvrir();
     }
@@ -64,6 +65,17 @@ static class Rendu
             foreach (var (id, v) in new[] { ("vitesse", "2.2"), ("degats_subis", "0.5"), ("degats", "40"), ("xp", "25"), ("zoom", "6500"), ("vue", "1"), ("moment", "3"), ("vitesse_ennemis", "0.4") }) e.Liste[id].Charger(v);
             ((Mods.Compteur)e.Liste["emeraudes"]).Actuel = 12480; ((Mods.Compteur)e.Liste["pierres"]).Actuel = 24; ((Mods.Compteur)e.Liste["points"]).Actuel = 3; if (a.Contains("erreur")) e.Liste["marchand"].Erreur = "Exemple de message d'erreur affiché sous un mod.";
         }
+        if (a.FirstOrDefault(x => x.StartsWith("carte=")) is { } sit)
+        {
+            var o = new System.Text.Json.JsonSerializerOptions { IncludeFields = true }; e.Page = e.Pages.First(p => p.Nom == "Carte"); Photo(f, Path.Combine(dossier, "Carte sans le jeu.png"), 700);
+            Atlas.Instance.Simuler(System.Text.Json.JsonSerializer.Deserialize<Moteur.Situation>(File.ReadAllText(sit[6..]), o)!, new(new(14743, 59947, 1912), 16, 46, 52, 1)); Photo(f, Path.Combine(dossier, "Carte.png"), 700);
+            var c = (PageCarte)f.Contenu.Content; if (!a.Contains("gestes")) foreach (var (nom, id) in new[] { ("donjon", "Donjon"), ("quête", "Quete"), ("tempête", "Tempete"), ("station", "Station"), ("coffre caché", "Cache"), ("coffre possible", "Possible"), ("golem", "Golem"), ("générateur", "Generateur"), ("talisman", "Talisman") }) { c.Essayer(id); Photo(f, Path.Combine(dossier, $"Carte {nom}.png"), 700); }
+            c.Cherche.Text = "ravin"; Photo(f, Path.Combine(dossier, "Carte recherche.png"), 500); c.Cherche.Text = ""; f.PleinCadre = true; Photo(f, Path.Combine(dossier, "Carte en grand.png"), 600); f.PleinCadre = false;
+            if (a.Contains("gestes")) { File.WriteAllLines(Path.Combine(dossier, "gestes.txt"), c.Eprouver(Atlas.Instance.Situation!)); f.Close(); app.Shutdown(); e.Machine.Dispose(); return 0; }
+            foreach (int k in new[] { 1, 2 }) { c.Cartes.SelectedIndex = k; Photo(f, Path.Combine(dossier, $"Carte {k}.png"), 600); } c.Cartes.SelectedIndex = 0; c.Essayer(""); c.Zoom(.9); Photo(f, Path.Combine(dossier, "Carte moyenne.png"), 600);
+            var g = new Canvas { Width = 2 * 720, Height = 420, Background = System.Windows.Media.Brushes.DarkOliveGreen }; (System.Windows.Vector?, string, string)[] vues = [(new(.8, -.45), "Donjon 14", "320 blocs"), (null, "Le silence à Petit hurlement", "Sors d'abord d'ici")];
+            for (int i = 0; i < 2; i++) { var b = new Boussole.Aiguille { Width = 720, Height = 420 }; b.Montrer(vues[i].Item1, vues[i].Item2, vues[i].Item3); Canvas.SetLeft(b, i * 720); g.Children.Add(b); } var w = new Window { Content = g, SizeToContent = SizeToContent.WidthAndHeight, WindowStyle = WindowStyle.None, Left = -4000, ShowInTaskbar = false, ShowActivated = false }; w.Show(); Photo(w, Path.Combine(dossier, "Guide.png"), 300); w.Close();
+        }
         if (a.Contains("enligne")) { Task.Run(() => e.Machine.SimulerHote(false)).Wait(); e.Perso = e.Perso! with { Joueurs = 3 }; }
         if (a.Contains("reel")) { e.Machine.SansBordure = false; e.Machine.Demarrer(); var t = System.Diagnostics.Stopwatch.StartNew(); while (!e.Relie && t.ElapsedMilliseconds < 8000) f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
         var pages = a.Skip(2).Where(x => e.Pages.Any(p => p.Nom == x)).ToArray(); if (pages.Length == 0) pages = e.Pages.Select(p => p.Nom).ToArray();
@@ -83,7 +95,7 @@ static class Rendu
         File.WriteAllLines(Path.Combine(dossier, "à traduire.txt"), Manquants); f.Close(); app.Shutdown(); e.Machine.Dispose(); return 0;
     }
 
-    static void Photo(Window f, string fichier, int delai = 350)
+    internal static void Photo(Window f, string fichier, int delai = 350)
     {
         var t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < delai) f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
         var c = (FrameworkElement)f.Content; var b = new RenderTargetBitmap((int)c.ActualWidth, (int)c.ActualHeight, 96, 96, PixelFormats.Pbgra32);

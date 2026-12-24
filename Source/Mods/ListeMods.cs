@@ -17,7 +17,7 @@ public sealed class ListeMods
     /// <summary>Mods qui n'agissent que sur l'affichage de cet ordinateur. Tous les autres changent la partie, ce que seul son hôte peut faire.</summary>
     static readonly HashSet<string> Locaux =
     [
-        "radar", "portee_radar", "vue", "zoom", "champ", "angle", "rotation", "camera_clavier", "hud", "carte", "taille",
+        "radar", "portee_radar", "vue", "zoom", "champ", "angle", "rotation", "camera_clavier", "hud", "carte", "carte_devoilee", "taille",
         "brouillard", "flou", "profondeur", "ips", "resolution", "nettete", "distance", "ombres"
     ];
 
@@ -30,6 +30,8 @@ public sealed class ListeMods
 
     /// <summary>Valeurs bloquées depuis la page Labo.</summary>
     public Laboratoire Labo { get; }
+    /// <summary>Le brouillard de la carte du jeu, que l'on enlève aussi depuis la page Carte.</summary>
+    public Interrupteur Devoilee { get; }
     public Reglage Zoom => _zoom; public Reglage Champ => _champ; public Reglage Angle => _angle; public Reglage Rotation => _rotation;
 
     public ListeMods()
@@ -115,6 +117,9 @@ public sealed class ListeMods
         _vitesseJeu = Ajouter(new Reglage { Id = "vitesse_jeu", Nom = "Vitesse du jeu", Aide = "Accélère ou ralentit tout le monde.", Icone = "sablier", Min = 0.1, Max = 4, Pas = 0.1, Repos = 1, Favori = 2, Format = Fois, Mots = "speedhack accélérer", Repeter = false, Appliquer = (j, _) => AppliquerTemps(j), Retirer = AppliquerTemps });
         _ralenti = Ajouter(new Interrupteur { Id = "ralenti", Nom = "Temps ralenti, sauf toi", Aide = "Le monde passe au quart de sa vitesse, toi non.", Icone = "sablier", Mots = "bullet time slow", Periode = 400, Allumer = AppliquerTemps, Entretien = AppliquerTemps, Retirer = AppliquerTemps });
         _arret = Ajouter(new Interrupteur { Id = "arret", Nom = "Arrêt sur image", Aide = "Fige toute l'action, la caméra reste libre.", Icone = "photo", Mots = "pause photo", Allumer = AppliquerTemps, Retirer = AppliquerTemps });
+
+        Groupe("Carte");
+        Devoilee = Ajouter(new Interrupteur { Id = "carte_devoilee", Nom = "Carte sans brouillard", Aide = "Dévoile toute la carte et la mini-carte du jeu. Ton exploration ne change pas.", Icone = "monde", Mots = "map fog découvrir révéler explorer minimap", Periode = 200, Allumer = j => j.Devoiler(true), Entretien = j => j.Devoiler(true), Retirer = j => j.Devoiler(false) });
 
         // ======================================================== CAMÉRA
         Page("Caméra");

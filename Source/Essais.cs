@@ -186,7 +186,7 @@ static class Essais
     // ---------------------------------------------------------------- actions : tout ce qui est ajouté est retiré à la fin
     static void Vivant(string[] etapes)
     {
-        double seuil = 15, patience = 0; while (etapes.Length > 0 && etapes[0].Contains('=')) { var kv = etapes[0].Split('='); if (kv[0] == "seuil") seuil = double.Parse(kv[1]); else patience = double.Parse(kv[1]); etapes = etapes[1..]; }
+        double seuil = 15, patience = 0; while (etapes.Length > 0 && (etapes[0].StartsWith("seuil=") || etapes[0].StartsWith("patience="))) { var kv = etapes[0].Split('='); if (kv[0] == "seuil") seuil = double.Parse(kv[1]); else patience = double.Parse(kv[1]); etapes = etapes[1..]; }
         var h = Stopwatch.StartNew(); bool Libre() { while (Inactif() < seuil && h.Elapsed.TotalSeconds < patience) Thread.Sleep(500); return Inactif() >= seuil; }
         if (!Libre()) { Dire($"utilisateur actif ({Inactif():0} s)"); return; }
         var liste = new DungeonsTrainer.Mods.ListeMods(); using var m = new Machine(liste); m.Demarrer(); for (int i = 0; i < 100 && m.Etat != Etat.EnJeu; i++) Thread.Sleep(100);
@@ -199,6 +199,13 @@ static class Essais
             Dire("== " + e); var t = Stopwatch.StartNew();
             switch (e)
             {
+                case "fermer": new EssaiMonde(m, Environment.GetEnvironmentVariable("CARTE")!, Dire).Fermer(); break;
+                case "serrures": new EssaiMonde(m, Environment.GetEnvironmentVariable("CARTE")!, Dire).Serrures(); break;
+                case "voile": new EssaiMonde(m, Environment.GetEnvironmentVariable("CARTE")!, Dire).Voile(liste); break;
+                case var x when x.StartsWith("images") || x.StartsWith("moisson") || x.StartsWith("trajet"):
+                {   // images=9  moisson=Overworld,Sift  trajet=2 ; dossier : variable CARTE
+                    var c = new EssaiMonde(m, Environment.GetEnvironmentVariable("CARTE")!, Dire); string v = x[(x.IndexOf('=') + 1)..]; if (x.StartsWith("images")) c.Images(int.Parse(v)); else if (x.StartsWith("trajet")) c.Trajet(int.Parse(v)); else c.Moisson(v.Split(',')); break;
+                }
                 case "objets":
                 {
                     string Sac(List<ObjetPossede> l) => string.Join(", ", l.Select(o => $"{o.Etiquette.Replace("SW.Item.", "")}/{o.Rarete.Split('.').Last()}/{o.Puissance:0}/{o.Emplacement}").Order());
@@ -292,7 +299,7 @@ static class Essais
     // ---------------------------------------------------------------- chaque mod : allumé, mesuré, éteint, comparé
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct Entree { public uint N, T; }
     [System.Runtime.InteropServices.DllImport("user32")] static extern bool GetLastInputInfo(ref Entree e);
-    static double Inactif() { var e = new Entree { N = 8 }; GetLastInputInfo(ref e); return ((uint)Environment.TickCount - e.T) / 1000.0; }
+    internal static double Inactif() { var e = new Entree { N = 8 }; GetLastInputInfo(ref e); return ((uint)Environment.TickCount - e.T) / 1000.0; }
 
     sealed record Photo(Dictionary<string, (float B, float A)> Attributs, string Reste, List<string> Effets);
     static Photo Prendre(Jeu j) => new(j.NomsAttributs.ToDictionary(n => n, n => j.Lire(n)),

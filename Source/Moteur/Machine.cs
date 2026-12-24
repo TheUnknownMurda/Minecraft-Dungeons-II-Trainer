@@ -10,6 +10,9 @@ public enum Etat { SansJeu, Demarrage, SansPersonnage, Occupe, EnJeu, Incompatib
 /// <summary>Photo du personnage, pour l'affichage.</summary>
 public sealed record Instantane(int Niveau, float Vie, float VieMax, float Ames, float AmesMax, int Fleches, int Emeraudes, int Pierres, int Points, float Xp, float XpSuivant, Vec3 Position, int Joueurs = 1);
 
+/// <summary>Où est le joueur, vers où il est tourné et vers où regarde la caméra, en degrés depuis le nord ; « Plongee » est son angle vers le bas.</summary>
+public sealed record Pose(Vec3 Position, double Cap, double Camera, double Plongee, long Quand);
+
 /// <summary>
 /// Boucle du trainer, sur son propre fil : trouve le jeu, s'y relie, applique les mods voulus et les entretient.
 /// </summary>
@@ -35,6 +38,13 @@ public sealed class Machine : IDisposable
     public int Session { get; private set; }
     public IntPtr FenetreDuJeu => _jeu?.Fenetre ?? 0;
     public bool JeuDevant => _jeu is { } j && j.Fenetre != 0 && Natif.GetForegroundWindow() == j.Fenetre;
+
+    /// <summary>Suivre le joueur et le monde pour la carte. Tout est lu dans la mémoire du jeu, même en pause.</summary>
+    public volatile bool Suivi;
+    volatile Pose? _pose; public Pose? Pose => _pose;
+    public event Action<Situation>? SituationLue;
+    public event Action<List<Brume>>? BrumeLue;
+    Cartographe.Observateur? _observateur; long _situation, _brume;
 
     /// <summary>Garder le jeu en plein écran fenêtré tant que le trainer est ouvert.</summary>
     public volatile bool SansBordure;
@@ -98,7 +108,7 @@ public sealed class Machine : IDisposable
 
     void Quitter()
     {
-        _jeu?.Dispose(); _jeu = null; _gen = -1; _sansBordure = false; foreach (var m in Liste.Tous) m.Applique = false; Liste.JeuFerme(); Passer(Etat.SansJeu); Placer(true, true);
+        _jeu?.Dispose(); _jeu = null; _gen = -1; _sansBordure = false; _observateur = null; _pose = null; foreach (var m in Liste.Tous) m.Applique = false; Liste.JeuFerme(); Passer(Etat.SansJeu); Placer(true, true);
     }
 
     /// <summary>Suit la place du joueur. Avec le même personnage, il faut deux lectures d'accord pour en changer.</summary>
@@ -112,6 +122,7 @@ public sealed class Machine : IDisposable
 #if ESSAIS
     /// <summary>Pour les essais : fait comme si l'hôte changeait.</summary>
     public void SimulerHote(bool hote) => Placer(hote, true);
+    internal void SimulerPose(Pose p) => _pose = p;
 #endif
 
     int Tour()
@@ -129,7 +140,7 @@ public sealed class Machine : IDisposable
         if (!j.M.Vivant) { Quitter(); return 500; }
         long t = _t.ElapsedMilliseconds;
         if (!j.Actualiser()) { Passer(Etat.SansPersonnage); if (t - _vu > 10000) Placer(true, true); return 300; }      // revenu au menu, et non un simple chargement
-        _vu = t; j.PreparerPont();
+        _vu = t; if (Suivi) Observer(j, t); j.PreparerPont();
 
         if (t - _pouls > 200) { ulong b = j.P!.Battements; _immobile = b == _battements ? _immobile + 1 : 0; _battements = b; _pouls = t; }
         if (_immobile > 2) { Passer(Etat.Occupe); return 100; }
@@ -143,8 +154,22 @@ public sealed class Machine : IDisposable
         Synchroniser(j, false); j.FaireLesSuites();
         bool vif = Liste.Clavier(j, JeuDevant);
         if (t - _mesure > 200) { _mesure = t; Mesurer(j); }
-        return vif ? 6 : 40;
+        return vif ? 6 : Suivi ? 30 : 40;
     }
+
+    /// <summary>La carte ne doit jamais gêner les mods : une lecture ratée est simplement refaite plus tard.</summary>
+    void Observer(Jeu j, long t)
+    {
+        try
+        {
+            var o = j.Orientation; _pose = new(j.Position(), j.Cap, o.Y, -o.X, Environment.TickCount64); _observateur ??= new(j);
+            if (t - _situation > 1500) { _situation = t; if (_observateur.Lire() is { } s) SituationLue?.Invoke(s); }
+            if (t - _brume > 9000) { _brume = t; BrumeLue?.Invoke(_observateur.Explorees()); }
+        }
+        catch (Exception) when (j.M.Vivant) { }
+    }
+    /// <summary>Relit le monde sans attendre, après un voyage ou à l'ouverture de la carte.</summary>
+    public void RelireLeMonde() { _situation = _brume = long.MinValue / 2; _reveil.Set(); }
 
     void Synchroniser(Jeu j, bool seulementRetraits)
     {

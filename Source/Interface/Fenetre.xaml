@@ -3,13 +3,13 @@
         Background="{x:Static i:Teintes.Fond}" FontFamily="{StaticResource Corps}" Foreground="{x:Static i:Teintes.Texte}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" DataContext="{x:Static i:EtatApp.Instance}">
     <WindowChrome.WindowChrome><WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
     <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="212"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition x:Name="ColonneNav" Width="212"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
         <!-- navigation -->
         <Border x:Name="Nav" Background="#101216"/>
         <Border x:Name="NavTexture"/>
-        <Border HorizontalAlignment="Right" Width="2" Background="#0A0B0E"/>
-        <DockPanel LastChildFill="True">
+        <Border x:Name="NavTrait" HorizontalAlignment="Right" Width="2" Background="#0A0B0E"/>
+        <DockPanel x:Name="Menu" LastChildFill="True">
             <StackPanel x:Name="Logo" DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,18,0,16" Background="Transparent">
                 <i:Icone Nom="lampe" Width="36" Height="36" Margin="0,1,12,0"/>
                 <StackPanel VerticalAlignment="Center"><i:TextePixel Texte="Minecraft" Point="2" HorizontalAlignment="Left" Margin="0,-5,0,0"/><i:TextePixel Texte="Dungeons II" Point="2" HorizontalAlignment="Left" Margin="0,-3,0,0"/><i:TextePixel Texte="Trainer" Point="2" Couleur="{x:Static i:Teintes.Ambre}" HorizontalAlignment="Left" Margin="0,-3,0,0"/></StackPanel>
@@ -42,7 +42,7 @@
 
             <!-- en-tête -->
             <Grid x:Name="Tete" Background="Transparent" Margin="0">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="128"/></Grid.ColumnDefinitions>
                 <StackPanel Margin="26,18,12,12" IsHitTestVisible="False">
                     <i:TextePixel x:Name="Titre" Point="3" HorizontalAlignment="Left"/>
                     <TextBlock x:Name="SousTitre" Style="{StaticResource Texte}" Foreground="{x:Static i:Teintes.Doux}" FontSize="13.5"/>
@@ -52,15 +52,10 @@
                     <i:Icone Nom="loupe" Width="18" Height="18" Terne="True" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
                     <Button x:Name="Vider" Style="{StaticResource Discret}" Content="&#x2715;" HorizontalAlignment="Right" Padding="8,4" Margin="0,0,3,0" VerticalAlignment="Center" Click="ViderRecherche" Visibility="{Binding Recherche, Converter={StaticResource SiTexte}}" AutomationProperties.Name="{i:Texte 'Effacer la recherche'}"/>
                 </Grid>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="6,8,8,0">
-                    <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Reduire" ToolTip="{i:Texte 'Réduire'}" AutomationProperties.Name="{i:Texte 'Réduire'}"><Rectangle Width="12" Height="2" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,7,0,0"/></Button>
-                    <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Agrandir" ToolTip="{i:Texte 'Agrandir'}" AutomationProperties.Name="{i:Texte 'Agrandir'}"><Rectangle Width="11" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/></Button>
-                    <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Fermer" ToolTip="{i:Texte 'Fermer : tous les mods s\'éteignent'}" AutomationProperties.Name="{i:Texte 'Fermer'}"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/></Button>
-                </StackPanel>
             </Grid>
 
             <!-- liaison et personnage -->
-            <i:Cadre Grid.Row="1" Margin="24,0,24,14" Coin="5" Fond="#191C22" Bord="{x:Static i:Teintes.Trait}" Marge="16,9,12,10">
+            <i:Cadre x:Name="Liaison" Grid.Row="1" Margin="24,0,24,14" Coin="5" Fond="#191C22" Bord="{x:Static i:Teintes.Trait}" Marge="16,9,12,10">
                 <Grid MinHeight="34">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <Rectangle Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -86,7 +81,7 @@
             <ItemsControl x:Name="Bulles" Grid.Row="2" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,14" IsHitTestVisible="False"/>
 
             <!-- barre rapide -->
-            <Border Grid.Row="3" Background="#101216" BorderBrush="#0A0B0E" BorderThickness="0,2,0,0">
+            <Border x:Name="BarreRapide" Grid.Row="3" Background="#101216" BorderBrush="#0A0B0E" BorderThickness="0,2,0,0">
                 <Grid Margin="24,10,20,12">
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <ItemsControl ItemsSource="{Binding Barre}" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -120,5 +115,13 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- boutons de la fenêtre, toujours là même quand la carte prend toute la place -->
+        <StackPanel x:Name="Boutons" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" Background="Transparent">
+            <i:Icone x:Name="Poignee" Nom="lampe" Width="24" Height="24" Margin="12,0,10,0" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+            <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Reduire" ToolTip="{i:Texte 'Réduire'}" AutomationProperties.Name="{i:Texte 'Réduire'}"><Rectangle Width="12" Height="2" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,7,0,0"/></Button>
+            <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Agrandir" ToolTip="{i:Texte 'Agrandir'}" AutomationProperties.Name="{i:Texte 'Agrandir'}"><Rectangle Width="11" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/></Button>
+            <Button Style="{StaticResource Discret}" Width="38" Height="32" Click="Fermer" ToolTip="{i:Texte 'Fermer : tous les mods s\'éteignent'}" AutomationProperties.Name="{i:Texte 'Fermer'}"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/></Button>
+        </StackPanel>
     </Grid>
 </Window>

@@ -23,6 +23,9 @@ public sealed unsafe class Memoire : IDisposable
 
     public bool Vivant => Natif.WaitForSingleObject(_h, 0) == 0x102;
 
+    /// <summary>Version exacte du programme du jeu : la date de fabrication inscrite dans son en-tête.</summary>
+    public string Signature => $"{Lire<uint>(Base + Lire<uint>(Base + 0x3C) + 8):x8}{Taille:x}";
+
     public string Chemin()
     {
         var b = new char[1024]; uint n = 1024;

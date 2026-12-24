@@ -29,7 +29,7 @@ public partial class PageReglages : ScrollViewer
     {
         var p = _e.Preferences;
         _touches = [.. _e.Barre.Select(b => new LigneTouche(b.Mod?.Nom ?? Trf($"Emplacement {b.Numero}"), b.Mod?.Icone ?? "punaise", () => b.Touche, t => { b.Touche = t; if (b.Mod != null) b.Mod.Touche = t; })),
-            new LigneTouche(Tr("Montrer ou cacher le trainer"), "oeil", () => p.ToucheFenetre, t => p.ToucheFenetre = t), new LigneTouche(Tr("Tout éteindre"), "lampe", () => p.ToucheStop, t => p.ToucheStop = t)];
+            new LigneTouche(Tr("Montrer ou cacher le trainer"), "oeil", () => p.ToucheFenetre, t => p.ToucheFenetre = t), new LigneTouche(Tr("Ouvrir la carte"), "carte", () => p.ToucheCarte, t => p.ToucheCarte = t), new LigneTouche(Tr("Tout éteindre"), "lampe", () => p.ToucheStop, t => p.ToucheStop = t)];
         Touches.ItemsSource = _touches;
     }
 

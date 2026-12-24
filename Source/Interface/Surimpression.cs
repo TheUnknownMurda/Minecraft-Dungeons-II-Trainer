@@ -26,6 +26,55 @@ public abstract class Fantome : Window
         double e = VisualTreeHelper.GetDpi(this).DpiScaleX; int l = (int)(Width * e), h = (int)(Height * e);
         Natif.SetWindowPos(new WindowInteropHelper(this).Handle, -1, x >= 0 ? r.G + (int)(x * e) : r.D - l + (int)(x * e), y >= 0 ? r.H + (int)(y * e) : r.B - h + (int)(y * e), l, h, 0x10);
     }
+    Size _taille; double _grandeur = 1;
+    /// <summary>Se centre sur le jeu, là où est le personnage, et grandit avec l'image comme le font les textes du jeu.</summary>
+    protected void Centrer()
+    {
+        if (!Natif.GetWindowRect(EtatApp.Instance.Machine.FenetreDuJeu, out var r)) return; if (_taille.IsEmpty || _taille.Width == 0) _taille = new(Width, Height);
+        double e = VisualTreeHelper.GetDpi(this).DpiScaleX, g = Math.Round(Math.Clamp((r.B - r.H) / e / 900, 1, 2.4), 2); if (g != _grandeur && Content is FrameworkElement c) { _grandeur = g; c.LayoutTransform = new ScaleTransform(g, g); }
+        int l = (int)(_taille.Width * e * g), h = (int)(_taille.Height * e * g); Natif.SetWindowPos(new WindowInteropHelper(this).Handle, -1, (r.G + r.D - l) / 2, (r.H + r.B - h) / 2, l, h, 0x10);
+    }
+}
+
+/// <summary>Flèche autour du personnage : elle mène à l'endroit choisi sur la carte.</summary>
+public sealed class Boussole : Fantome
+{
+    readonly DispatcherTimer _t; readonly Aiguille _a = new(); int _tour; string _mention = ""; long _depuis;
+    public Boussole()
+    {
+        Width = 720; Height = 420; Content = _a; Title = Tr("Guide du trainer"); var app = EtatApp.Instance; _t = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromMilliseconds(30) }; _t.Tick += (_, _) => Battre(app);
+        app.Guide.PropertyChanged += Suivre; Closed += (_, _) => { _t.Stop(); app.Guide.PropertyChanged -= Suivre; }; void Suivre(object? s, System.ComponentModel.PropertyChangedEventArgs e) { _mention = ""; _t.IsEnabled = app.Guide.Actif; if (!app.Guide.Actif && IsVisible) Hide(); }
+    }
+
+    void Battre(EtatApp app)
+    {
+        if (app is not { Etat: Etat.EnJeu, Machine: { JeuDevant: true, Pose: { } p }, Guide: { Vers: { } but } g }) { if (IsVisible) Hide(); return; }
+        var (point, mention) = g.Etape(Atlas.Instance.Plan, Atlas.Instance.Situation); double x = 0, y = 0, n = -1;
+        if (point is { } v)
+        {
+            x = v.X - p.Position.X; y = v.Y - p.Position.Y; n = Math.Sqrt(x * x + y * y) / 100;
+            if (n < 7 && mention == "") { g.Arreter(); app.Dire(but.Titre, Tr("Tu y es.")); return; }
+        }
+        long t = Environment.TickCount64; if (mention != _mention) { _mention = mention; _depuis = t; } if (point == null && t - _depuis > 7000) { if (IsVisible) Hide(); return; } // rien à pointer : le dire une fois suffit
+        if (!IsVisible) { Show(); _tour = 0; } if (_tour++ % 30 == 0) Centrer();
+        double a = Math.Atan2(y, x) - p.Camera * Math.PI / 180, pente = Math.Clamp(Math.Sin(p.Plongee * Math.PI / 180), .45, 1); _a.Montrer(point == null ? null : new Vector(Math.Sin(a), -Math.Cos(a) * pente), but.Titre, mention != "" ? n < 0 ? mention : Trf($"{mention} · {n:N0} blocs") : Trf($"{n:N0} blocs"));
+    }
+
+    /// <summary>La flèche et ce vers quoi elle pointe.</summary>
+    public sealed class Aiguille : FrameworkElement
+    {
+        const double Rayon = 118; Vector? _vers; string _titre = "", _detail = ""; static readonly Typeface Gras = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        static readonly Geometry Forme = Geometry.Parse("M 0,-19 L 17,13 L 0,5 L -17,13 Z"), Clair = Geometry.Parse("M 0,-11 L 0,1 L -9,6.5 Z"); static readonly Pen Bord = new(new SolidColorBrush(Color.FromRgb(0x0E, 0x10, 0x14)), 4) { LineJoin = PenLineJoin.Round }; static readonly SolidColorBrush Plaque = new(Color.FromArgb(0xC8, 0x10, 0x12, 0x16));
+        public void Montrer(Vector? vers, string titre, string detail) { if (_vers == vers && _titre == titre && _detail == detail) return; (_vers, _titre, _detail) = (vers, titre, detail); InvalidateVisual(); }
+
+        protected override void OnRender(DrawingContext d)
+        {
+            double cx = ActualWidth / 2, cy = ActualHeight / 2, e = VisualTreeHelper.GetDpi(this).PixelsPerDip; FormattedText T(string s, double taille, Brush b) => new(s, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Gras, taille, b, e) { MaxTextWidth = 230, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+            var a = T(_titre, 14.5, Teintes.Texte); var b = T(_detail, 13, Teintes.Lueur); double l = Math.Ceiling(Math.Max(a.Width, b.Width)) + 20, h = 44; var u = _vers ?? new Vector(0, 1.1); var pointe = new Point(cx + u.X * Rayon, cy + u.Y * Rayon); var sens = u; if (sens.Length > 0) sens.Normalize();
+            var c = _vers == null ? pointe : pointe + sens * 33; double x = Math.Round(c.X + sens.X * l / 2 - l / 2), y = Math.Round(c.Y + sens.Y * h / 2 - h / 2); d.DrawRectangle(Plaque, null, new Rect(x, y, l, h)); d.DrawText(a, new Point(x + (l - a.Width) / 2, y + 3)); d.DrawText(b, new Point(x + (l - b.Width) / 2, y + 23));
+            if (_vers == null) return; d.PushTransform(new TranslateTransform(pointe.X, pointe.Y)); d.PushTransform(new RotateTransform(Math.Atan2(sens.X, -sens.Y) * 180 / Math.PI)); d.DrawGeometry(Teintes.Ambre, Bord, Forme); d.DrawGeometry(Teintes.Lueur, null, Clair); d.Pop(); d.Pop();
+        }
+    }
 }
 
 /// <summary>Radar : ce qui entoure le joueur, dans le sens de l'écran.</summary>

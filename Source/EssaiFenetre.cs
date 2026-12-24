@@ -18,7 +18,7 @@ static class EssaiFenetre
     static async Task Touche(byte vk) { byte s = (byte)MapVirtualKey(vk, 0); keybd_event(vk, s, 0, 0); await Task.Delay(60); keybd_event(vk, s, 2, 0); await Task.Delay(500); }
 
     /// <summary>Image composée de l'écran du jeu : elle contient aussi les fenêtres posées dessus.</summary>
-    static async Task Ecran(string f)
+    internal static async Task Ecran(string f)
     {   // CAP : chemin d'un outil de capture « outil @UnrealWindow image diviseur » ; sans lui, pas d'images
         if (Environment.GetEnvironmentVariable("CAP") is not { Length: > 0 } outil) return;
         using var c = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(outil, $"@UnrealWindow \"{f}\" 2") { CreateNoWindow = true })!; await c.WaitForExitAsync();
@@ -65,6 +65,32 @@ static class EssaiFenetre
         await e.Machine.Demander(j => typeof(Memoire).GetField("_h", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(j.M, (IntPtr)0x7FFFFFF0)); var textes = new List<string>();
         for (int i = 0; i < 100 && !(e.Machine.Session > s0 && e.Relie); i++) { if (textes.LastOrDefault() != e.EtatTexte) textes.Add(e.EtatTexte); await Task.Delay(100); }
         await Task.Delay(600); dire($"jeu disparu puis revenu : {string.Join(", ", vus)} ; affiché : {string.Join(" > ", textes)} > {e.EtatTexte} ; radar toujours allumé {e.Liste["radar"].Actif}, appliqué {e.Liste["radar"].Applique}"); e.Machine.EtatChange -= Noter; e.Liste["radar"].Eteindre();
+    }
+
+    /// <summary>La page Carte devant le vrai jeu : copie des images, trajets, flèche.</summary>
+    public static async void Carte(Fenetre f, string dossier, string[] etapes)
+    {
+        Directory.CreateDirectory(dossier); string journal = Path.Combine(dossier, "carte.txt"); File.WriteAllText(journal, ""); var c = System.Diagnostics.Stopwatch.StartNew(); void Dire(string t) => File.AppendAllText(journal, $"{c.Elapsed.TotalSeconds,6:0.0}  {t}{Environment.NewLine}"); var e = EtatApp.Instance; var a = Atlas.Instance;
+        void Photo(string nom) => Rendu.Photo(f, Path.Combine(dossier, nom + ".png"), 900);
+        try
+        {
+            e.Message += (t, d, ok) => Dire($"message « {t} » {d}{(ok ? "" : " (refus)")}"); for (int i = 0; i < 100 && !e.Relie; i++) await Task.Delay(100); Dire($"relié {e.Relie}, {e.EtatTexte}, hôte {e.Hote}"); if (!e.Relie) return; Commandes.Aller.Execute("Carte"); await Task.Delay(600); var p = (PageCarte)f.Contenu.Content;
+            foreach (string x in etapes)
+            {
+                Dire("== " + x); if (x == "copie")
+                {
+                    long t = 0; while (!a.Complete && c.Elapsed.TotalSeconds < 100) { if (c.ElapsedMilliseconds - t > 5000) { t = c.ElapsedMilliseconds; Dire($"{a.Avis} {a.Part:P0}"); } await Task.Delay(100); } Dire($"complète : {a.Complete}");
+                    Photo("Carte réelle"); for (int k = 1; k < p.Cartes.Items.Count; k++) { p.Cartes.SelectedIndex = k; Photo($"Carte réelle {k}"); } p.Cartes.SelectedIndex = 0; Photo("Carte réelle retour");
+                }
+                else
+                {   // rien ne bouge dans le jeu tant que quelqu'un s'en sert
+                    var w = System.Diagnostics.Stopwatch.StartNew(); while (Essais.Inactif() < 5 && w.ElapsedMilliseconds < 45000) await Task.Delay(200); if (Essais.Inactif() < 5) { Dire($"utilisateur actif, arrêt avant {x}"); break; }
+                    await p.Essayer(x, Dire, Photo);
+                }
+            }
+        }
+        catch (Exception x) { Dire("ECHEC " + x); }
+        finally { e.Liste.EteindreTout(); f.Close(); }
     }
 
     public static async void Suivre(Fenetre f, string dossier)

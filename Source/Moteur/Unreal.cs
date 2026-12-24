@@ -141,12 +141,20 @@ public sealed class Unreal
     public Nom Etiquette(string nom)
     {
         if (_etiquettes.Count == 0) LireEtiquettes();
-        if (_etiquettes.TryGetValue(nom, out var i)) return new(i, 0);
+        if (Reperer(nom) is { } n) return n;
         LireEtiquettes();
-        return _etiquettes.TryGetValue(nom, out i) ? new(i, 0) : throw new ErreurMoteur(Trf($"Le jeu ne connaît pas « {nom} »."));
+        return Reperer(nom) ?? throw new ErreurMoteur(Trf($"Le jeu ne connaît pas « {nom} »."));
     }
 
-    public bool ConnaitEtiquette(string nom) { if (_etiquettes.Count == 0) LireEtiquettes(); return _etiquettes.ContainsKey(nom); }
+    /// <summary>« Dungeon_0 » : le jeu range à part le numéro qui termine un nom.</summary>
+    Nom? Reperer(string nom)
+    {
+        if (_etiquettes.TryGetValue(nom, out var i)) return new(i, 0);
+        int t = nom.LastIndexOf('_'); string fin = nom[(t + 1)..];
+        return t > 0 && fin.Length is > 0 and < 9 && fin.All(char.IsAsciiDigit) && (fin == "0" || fin[0] != '0') && _etiquettes.TryGetValue(nom[..t], out i) ? new(i, uint.Parse(fin) + 1) : null;
+    }
+
+    public bool ConnaitEtiquette(string nom) { if (_etiquettes.Count == 0) LireEtiquettes(); return Reperer(nom) != null; }
 
     void LireEtiquettes()
     {
